@@ -1,0 +1,108 @@
+---
+- name: Clone or update repository
+  ansible.builtin.git:
+    repo: "{{ git_repo }}"
+    dest: "{{ app_dir }}"
+    version: "{{ git_branch }}"
+    force: yes
+  register: git_result
+
+- name: Create certbot directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ deploy_dir }}/certbot/conf"
+    - "{{ deploy_dir }}/certbot/www"
+
+- name: Template .env.production
+  ansible.builtin.template:
+    src: env.production.j2
+    dest: "{{ deploy_dir }}/.env.production"
+    mode: "0600"
+  register: env_changed
+
+- name: Build Docker images
+  ansible.builtin.command: docker compose build --no-cache
+  args:
+    chdir: "{{ deploy_dir }}"
+  when: git_result.changed or env_changed.changed
+
+- name: Stop existing containers
+  ansible.builtin.command: docker compose down
+  args:
+    chdir: "{{ deploy_dir }}"
+  ignore_errors: yes
+
+- name: Start containers
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ deploy_dir }}"
+
+- name: Wait for database to be ready
+  ansible.builtin.command: >
+    docker compose exec -T db pg_isready -U {{ postgres_user }}
+  args:
+    chdir: "{{ deploy_dir }}"
+  register: db_ready
+  retries: 30
+  delay: 2
+  until: db_ready.rc == 0
+
+- name: Run database migrations
+  ansible.builtin.command: docker compose exec -T app rails db:migrate
+  args:
+    chdir: "{{ deploy_dir }}"
+  register: migration_result
+
+- name: Print migration output
+  ansible.builtin.debug:
+    msg: "{{ migration_result.stdout_lines }}"
+  when: migration_result.stdout_lines | length > 0
+
+- name: Seed database
+  ansible.builtin.command: docker compose exec -T app rails db:seed
+  args:
+    chdir: "{{ deploy_dir }}"
+  register: seed_result
+  ignore_errors: yes
+
+- name: Install systemd service
+  ansible.builtin.copy:
+    src: "{{ deploy_dir }}/systemd/collabix.service"
+    dest: /etc/systemd/system/collabix.service
+    remote_src: yes
+    mode: "0644"
+
+- name: Enable systemd service
+  ansible.builtin.systemd:
+    name: collabix
+    enabled: yes
+    daemon_reload: yes
+
+- name: Prune old Docker images
+  ansible.builtin.command: docker image prune -f
+  changed_when: false
+
+- name: Verify services are running
+  ansible.builtin.command: docker compose ps --format json
+  args:
+    chdir: "{{ deploy_dir }}"
+  register: services_status
+  changed_when: false
+
+- name: Health check
+  ansible.builtin.uri:
+    url: "http://localhost:3000/up"
+    method: GET
+    status_code: 200
+  register: health
+  retries: 10
+  delay: 5
+  until: health.status == 200
+  ignore_errors: yes
+
+- name: Print health check result
+  ansible.builtin.debug:
+    msg: "Health check: {{ 'OK' if health.status == 200 else 'FAILED' }}"

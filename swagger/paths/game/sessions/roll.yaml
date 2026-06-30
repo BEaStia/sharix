@@ -1,0 +1,65 @@
+post:
+  tags:
+    - Game
+  summary: Бросить кубик
+  description: |
+    Бросить кубик и получить карточку.
+    
+    ## Механика
+    - Кубик 1-6
+    - Позиция увеличивается (максимум 40)
+    - Карточка соответствует уровню:
+      - 1-10: локальный уровень
+      - 11-20: городской уровень
+      - 21-30: федеральный уровень
+      - 31-40: глобальный уровень
+    - При переходе на новый уровень +1 фишка
+    - Есть специальные клетки (5, 15, 25, 35)
+  operationId: rollDice
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Результат броска
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  dice:
+                    type: integer
+                    minimum: 1
+                    maximum: 6
+                    description: Выпавшее число
+                  new_position:
+                    type: integer
+                    minimum: 1
+                    maximum: 40
+                    description: Новая позиция на поле
+                  level_up:
+                    type: boolean
+                    description: Был ли переход на новый уровень
+                  card:
+                    $ref: '../../../components/schemas/Card.yaml'
+                  special_event:
+                    type: string
+                    enum: [neighbor_left, neighbor_right, moderator_choice, free_choice]
+                    description: Специальное событие (если есть)
+                  time_limit:
+                    type: integer
+                    description: Время на ход (секунд)
+                    example: 300
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+    '422':
+      description: Не ваш ход или игра не активна

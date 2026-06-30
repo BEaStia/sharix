@@ -1,0 +1,76 @@
+type: object
+description: Результат подбора партнера
+properties:
+  partner:
+    $ref: './PartnerSummary.yaml'
+  total_score:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 1
+    description: |
+      Общий скор партнера.
+      Формула: Compatibility × 0.4 + ROI × 0.3 + Reliability × 0.2 + Activity × 0.1
+    example: 0.78
+  compatibility:
+    $ref: './CompatibilityResult.yaml'
+  roi:
+    type: object
+    properties:
+      value:
+        type: number
+        description: ROI в процентах
+        example: 150
+      projected_revenue:
+        type: number
+        description: Прогнозируемый доход
+      recommendation:
+        type: object
+        properties:
+          level:
+            type: string
+          message:
+            type: string
+  reliability:
+    type: object
+    properties:
+      score:
+        type: number
+        description: Балл надежности (0-1)
+      details:
+        type: object
+        properties:
+          verified:
+            type: boolean
+          success_rate:
+            type: number
+          nps_score:
+            type: number
+          rating:
+            type: number
+          total_collaborations:
+            type: integer
+  activity:
+    type: object
+    properties:
+      score:
+        type: number
+        description: Балл активности (0-1)
+      details:
+        type: object
+        properties:
+          last_login:
+            type: string
+            format: date-time
+          login_count:
+            type: integer
+          quests_completed:
+            type: integer
+          collaborations_initiated:
+            type: integer
+  recommendation:
+    $ref: './CompatibilityRecommendation.yaml'
+required:
+  - partner
+  - total_score
+  - compatibility

@@ -1,0 +1,10 @@
+description: Ошибка валидации
+content:
+  application/json:
+    schema:
+      $ref: '../schemas/Error.yaml'
+    example:
+      error: "Ошибка валидации"
+      errors:
+        - "Company name не может быть пустым"
+        - "Contact email имеет неверный формат"

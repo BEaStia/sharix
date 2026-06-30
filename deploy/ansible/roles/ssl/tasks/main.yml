@@ -1,0 +1,86 @@
+---
+- name: Check if SSL certificate already exists
+  ansible.builtin.stat:
+    path: "{{ deploy_dir }}/certbot/conf/live/{{ domain }}/fullchain.pem"
+  register: ssl_cert
+
+- name: SSL certificate exists
+  ansible.builtin.debug:
+    msg: "SSL certificate already exists, skipping issuance"
+  when: ssl_cert.stat.exists
+
+# --- Initial SSL setup (only if cert doesn't exist) ---
+
+- name: Copy initial nginx config (no SSL)
+  ansible.builtin.copy:
+    src: "{{ deploy_dir }}/nginx/sites/collabix-initial.conf"
+    dest: "{{ deploy_dir }}/nginx/sites/collabix.conf"
+    remote_src: yes
+  when: not ssl_cert.stat.exists
+
+- name: Restart nginx with initial config
+  ansible.builtin.command: docker compose restart nginx
+  args:
+    chdir: "{{ deploy_dir }}"
+  when: not ssl_cert.stat.exists
+
+- name: Wait for nginx to be ready
+  ansible.builtin.pause:
+    seconds: 5
+  when: not ssl_cert.stat.exists
+
+- name: Obtain SSL certificate
+  ansible.builtin.command: >
+    docker compose run --rm certbot certonly
+    --webroot
+    --webroot-path=/var/www/certbot
+    --email {{ certbot_email }}
+    --agree-tos
+    --no-eff-email
+    -d {{ domain }}
+  args:
+    chdir: "{{ deploy_dir }}"
+  when: not ssl_cert.stat.exists
+  register: certbot_result
+
+- name: Verify certificate was created
+  ansible.builtin.stat:
+    path: "{{ deploy_dir }}/certbot/conf/live/{{ domain }}/fullchain.pem"
+  register: ssl_cert_after
+  when: not ssl_cert.stat.exists
+
+- name: Fail if certificate wasn't created
+  ansible.builtin.fail:
+    msg: "SSL certificate was not created. Check certbot output."
+  when:
+    - not ssl_cert.stat.exists
+    - not ssl_cert_after.stat.exists
+
+# --- Deploy full SSL nginx config ---
+
+- name: Template full SSL nginx config
+  ansible.builtin.template:
+    src: collabix-ssl.conf.j2
+    dest: "{{ deploy_dir }}/nginx/sites/collabix.conf"
+    mode: "0644"
+
+- name: Restart nginx with SSL config
+  ansible.builtin.command: docker compose restart nginx
+  args:
+    chdir: "{{ deploy_dir }}"
+
+- name: Verify HTTPS is working
+  ansible.builtin.uri:
+    url: "https://{{ domain }}/up"
+    method: GET
+    status_code: 200
+    validate_certs: yes
+  register: https_check
+  retries: 5
+  delay: 3
+  until: https_check.status == 200
+  ignore_errors: yes
+
+- name: Print HTTPS check result
+  ansible.builtin.debug:
+    msg: "HTTPS: {{ 'OK — https://' + domain if https_check.status == 200 else 'FAILED' }}"

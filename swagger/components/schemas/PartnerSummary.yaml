@@ -1,0 +1,16 @@
+type: object
+description: Краткая информация о партнере
+properties:
+  id:
+    type: string
+    format: uuid
+  company_name:
+    type: string
+    example: "Фитнес-студия 'Энергия'"
+  level:
+    type: string
+    enum: [local, city, federal, global]
+required:
+  - id
+  - company_name
+  - level

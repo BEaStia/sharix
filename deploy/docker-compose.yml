@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: collabix_app
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      - RAILS_ENV=production
+      - RAILS_LOG_TO_STDOUT=true
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - app_storage:/rails/storage
+      - app_logs:/rails/log
+    networks:
+      - collabix_network
+    expose:
+      - "3000"
+
+  db:
+    image: postgres:16-alpine
+    container_name: collabix_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-collabix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-collabix_production}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - collabix_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collabix"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: collabix_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - collabix_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sidekiq:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: collabix_sidekiq
+    restart: unless-stopped
+    command: bundle exec sidekiq
+    env_file:
+      - .env.production
+    environment:
+      - RAILS_ENV=production
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - app_storage:/rails/storage
+      - app_logs:/rails/log
+    networks:
+      - collabix_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: collabix_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/sites:/etc/nginx/sites-enabled:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - app_storage:/rails/storage:ro
+    depends_on:
+      - app
+    networks:
+      - collabix_network
+
+  certbot:
+    image: certbot/certbot
+    container_name: collabix_certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+volumes:
+  postgres_data:
+  redis_data:
+  app_storage:
+  app_logs:
+
+networks:
+  collabix_network:
+    driver: bridge

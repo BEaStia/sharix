@@ -1,0 +1,90 @@
+# frozen_string_literal: true
+
+require 'sidekiq/web'
+
+Rails.application.routes.draw do
+  # ActiveAdmin
+  devise_for :admin_users, ActiveAdmin::Devise.config
+  ActiveAdmin.routes(self)
+
+  # Sidekiq Web UI (защищён через Basic Auth в initializer)
+  mount Sidekiq::Web => '/sidekiq'
+
+  # Swagger UI
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
+
+  namespace :api do
+    namespace :v1 do
+      # Partners
+      resources :partners do
+        member do
+          get :matches
+          get :kpis
+        end
+        collection do
+          get :search
+        end
+      end
+
+      # Niches
+      resources :niches, only: %i[index show]
+
+      # Services
+      resources :services
+
+      # Locations
+      resources :locations, only: %i[index show]
+
+      # Collaborations
+      resources :collaborations do
+        member do
+          post :propose
+          post :accept
+          post :reject
+          get :roi
+        end
+      end
+
+      # Quests
+      resources :quests, only: %i[index show] do
+        member do
+          post :start
+          post :complete
+        end
+      end
+
+      # Game
+      namespace :game do
+        resources :sessions do
+          member do
+            post :join
+            post :start
+            post :roll
+            post :submit_collaboration
+            post :vote
+            post :swap_card
+            post :propose_final
+            post :sign_agreement
+            get :state
+          end
+        end
+        resources :cards, only: %i[index show]
+      end
+
+      # Calculator
+      namespace :calculator do
+        post :compatibility
+        post :roi
+        post :partner_score
+      end
+
+      # Telegram webhook
+      post 'telegram/webhook', to: 'telegram#webhook'
+    end
+  end
+
+  # Health check
+  get 'up' => 'rails/health#show', as: :rails_health_check
+  get 'health', to: 'health#show'
+end

@@ -1,0 +1,12 @@
+---
+# SSL certificate setup/renewal
+#
+# Usage:
+#   ansible-playbook ssl.yml
+#
+- name: Collabix — SSL Setup
+  hosts: collabix
+  become: yes
+
+  roles:
+    - ssl

@@ -1,0 +1,14 @@
+type: object
+description: Гипотеза синергии коллаборации
+properties:
+  title:
+    type: string
+    description: Название гипотезы
+    example: "Кросс-продажи"
+  description:
+    type: string
+    description: Описание гипотезы
+    example: "Клиенты фитнес-студии получают скидку на консультацию нутрициолога"
+required:
+  - title
+  - description

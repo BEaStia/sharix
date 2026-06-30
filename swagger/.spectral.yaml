@@ -1,0 +1,21 @@
+extends:
+  - spectral:oas
+
+rules:
+  # Require descriptions
+  operation-description: warn
+  info-description: error
+  
+  # Naming conventions
+  operation-operationId: error
+  operation-tags: error
+  
+  # Security
+  operation-security-defined: error
+  
+  # Responses
+  operation-success-response: error
+  
+  # Disable some strict rules for development
+  oas3-unused-component: warn
+  no-$ref-siblings: warn

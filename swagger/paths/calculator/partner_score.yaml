@@ -1,0 +1,78 @@
+post:
+  tags:
+    - Calculator
+  summary: Общий скор партнера
+  description: |
+    Рассчитать общий скор партнера для текущего пользователя.
+    
+    ## Формула
+    ```
+    Partner_Score = 
+      Compatibility × 0.4 + 
+      ROI_Potential × 0.3 + 
+      Reliability × 0.2 + 
+      Activity × 0.1
+    ```
+    
+    ## Компоненты
+    
+    | Компонент | Вес | Описание |
+    |-----------|-----|----------|
+    | Compatibility | 0.4 | Совместимость по нишам/гео/KPI |
+    | ROI_Potential | 0.3 | Потенциал ROI (нормализованный) |
+    | Reliability | 0.2 | Надежность партнера |
+    | Activity | 0.1 | Активность на платформе |
+  operationId: calculatePartnerScore
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - partner_id
+          properties:
+            partner_id:
+              type: string
+              format: uuid
+              description: ID партнера для оценки
+  responses:
+    '200':
+      description: Результат расчета
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  partner:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  total_score:
+                    type: number
+                    format: float
+                    minimum: 0
+                    maximum: 1
+                    description: Общий скор (0-1)
+                  compatibility:
+                    $ref: '../../components/schemas/CompatibilityResult.yaml'
+                  roi:
+                    $ref: '../../components/schemas/RoiResult.yaml'
+                  recommendation:
+                    type: object
+                    properties:
+                      level:
+                        type: string
+                        enum: [excellent, good, moderate, low, minimal]
+                      message:
+                        type: string
+                      priority:
+                        type: integer
+                        description: Приоритет (1 = высший)
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

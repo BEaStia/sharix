@@ -1,0 +1,20 @@
+type: object
+description: Ошибка API
+properties:
+  error:
+    type: string
+    description: Сообщение об ошибке
+    example: "Запись не найдена"
+  message:
+    type: string
+    description: Дополнительное сообщение
+  errors:
+    type: array
+    items:
+      type: string
+    description: Список ошибок валидации
+    example:
+      - "Company name не может быть пустым"
+      - "Contact email имеет неверный формат"
+required:
+  - error

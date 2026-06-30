@@ -1,0 +1,77 @@
+get:
+  tags:
+    - Game
+  summary: Список игровых сессий
+  operationId: getGameSessions
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: filter
+      in: query
+      description: Фильтр сессий
+      schema:
+        type: string
+        enum: [joinable, active, my]
+        description: |
+          - joinable: ожидающие игроков
+          - active: активные и на голосовании
+          - my: мои игры
+  responses:
+    '200':
+      description: Список сессий
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../../components/schemas/GameSession.yaml'
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+
+post:
+  tags:
+    - Game
+  summary: Создать игровую сессию
+  description: Создать новую игровую сессию (вы станете модератором)
+  operationId: createGameSession
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            game_session:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Название игры
+                  example: "Коллабикс 31.01.2024"
+                max_rounds:
+                  type: integer
+                  default: 10
+                  description: Максимум раундов
+                max_participants:
+                  type: integer
+                  default: 8
+                  description: Максимум участников
+  responses:
+    '201':
+      description: Сессия создана
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../../components/schemas/GameSession.yaml'
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+    '422':
+      $ref: '../../../components/responses/ValidationError.yaml'

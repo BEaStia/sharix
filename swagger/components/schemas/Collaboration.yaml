@@ -1,0 +1,70 @@
+type: object
+description: Коллаборация между партнерами
+properties:
+  id:
+    type: string
+    format: uuid
+  title:
+    type: string
+    description: Название коллаборации
+    example: "Совместная фитнес-программа с нутрициологом"
+  description:
+    type: string
+    nullable: true
+    description: Описание коллаборации
+  status:
+    type: string
+    enum: [draft, proposed, negotiating, agreed, completed, rejected]
+    description: Статус коллаборации
+  hypotheses:
+    type: array
+    items:
+      $ref: './Hypothesis.yaml'
+    description: Гипотезы синергии
+  estimated_roi:
+    type: number
+    nullable: true
+    description: Расчетный ROI (%)
+    example: 150.5
+  actual_roi:
+    type: number
+    nullable: true
+    description: Фактический ROI (%)
+  votes_count:
+    type: integer
+    description: Количество голосов
+    example: 5
+  round:
+    type: integer
+    nullable: true
+    description: Раунд игры
+  agreed_at:
+    type: string
+    format: date-time
+    nullable: true
+  completed_at:
+    type: string
+    format: date-time
+    nullable: true
+  created_at:
+    type: string
+    format: date-time
+  initiator:
+    $ref: './PartnerSummary.yaml'
+  target:
+    $ref: './PartnerSummary.yaml'
+    nullable: true
+  card:
+    $ref: './CardSummary.yaml'
+    nullable: true
+  roi_details:
+    type: object
+    nullable: true
+    description: Детали расчета ROI (если запрошено include_roi_details)
+required:
+  - id
+  - title
+  - status
+  - votes_count
+  - created_at
+  - initiator

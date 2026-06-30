@@ -1,0 +1,40 @@
+get:
+  tags:
+    - References
+  summary: Список ниш
+  description: Получить справочник ниш
+  operationId: getNiches
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: level
+      in: query
+      description: Фильтр по уровню
+      schema:
+        type: string
+        enum: [local, city, federal, global]
+    - name: parent_id
+      in: query
+      description: Фильтр по родительской нише
+      schema:
+        type: string
+        format: uuid
+    - name: root_only
+      in: query
+      description: Только корневые ниши
+      schema:
+        type: boolean
+  responses:
+    '200':
+      description: Список ниш
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/Niche.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'

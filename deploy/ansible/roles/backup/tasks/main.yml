@@ -1,0 +1,29 @@
+---
+- name: Create backup directory
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Template backup script
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: "{{ app_dir }}/backup.sh"
+    mode: "0755"
+
+- name: Setup daily backup cron
+  ansible.builtin.cron:
+    name: "Collabix daily database backup"
+    hour: "{{ backup_cron_hour }}"
+    minute: "{{ backup_cron_minute }}"
+    job: "{{ app_dir }}/backup.sh >> /var/log/collabix-backup.log 2>&1"
+
+- name: Run initial backup
+  ansible.builtin.command: "{{ app_dir }}/backup.sh"
+  register: backup_result
+  ignore_errors: yes
+
+- name: Print backup result
+  ansible.builtin.debug:
+    msg: "{{ backup_result.stdout_lines }}"
+  when: backup_result.stdout_lines is defined

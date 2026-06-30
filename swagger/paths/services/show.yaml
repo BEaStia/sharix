@@ -1,0 +1,114 @@
+get:
+  tags:
+    - Services
+  summary: Получить услугу
+  description: Получить детальную информацию об услуге
+  operationId: getService
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID услуги
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Успешный ответ
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Service.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+
+put:
+  tags:
+    - Services
+  summary: Обновить услугу
+  description: Обновить информацию об услуге
+  operationId: updateService
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID услуги
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - service
+          properties:
+            service:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price_from:
+                  type: integer
+                price_to:
+                  type: integer
+                duration_days:
+                  type: integer
+                niche_id:
+                  type: string
+                  format: uuid
+                active:
+                  type: boolean
+  responses:
+    '200':
+      description: Услуга обновлена
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Service.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'
+
+delete:
+  tags:
+    - Services
+  summary: Удалить услугу
+  description: Деактивировать услугу (мягкое удаление)
+  operationId: deleteService
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID услуги
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '204':
+      description: Услуга удалена
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

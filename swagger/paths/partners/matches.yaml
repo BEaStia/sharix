@@ -1,0 +1,69 @@
+get:
+  tags:
+    - Partners
+  summary: Подходящие партнеры
+  description: |
+    Получить список партнеров с расчетом совместимости и потенциального ROI.
+    
+    Партнеры ранжируются по формуле:
+    `Partner_Score = Compatibility × 0.4 + ROI × 0.3 + Reliability × 0.2 + Activity × 0.1`
+  operationId: getPartnerMatches
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID партнера, для которого ищем совпадения
+      schema:
+        type: string
+        format: uuid
+    - name: limit
+      in: query
+      description: Количество результатов
+      schema:
+        type: integer
+        default: 10
+        maximum: 50
+    - name: niche_ids
+      in: query
+      description: Фильтр по нишам
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+    - name: location_ids
+      in: query
+      description: Фильтр по локациям
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+    - name: budget_min
+      in: query
+      description: Минимальный бюджет
+      schema:
+        type: number
+    - name: budget_max
+      in: query
+      description: Максимальный бюджет
+      schema:
+        type: number
+  responses:
+    '200':
+      description: Список подходящих партнеров
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/PartnerMatch.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

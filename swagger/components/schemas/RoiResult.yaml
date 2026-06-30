@@ -1,0 +1,103 @@
+type: object
+description: |
+  Результат расчета ROI коллаборации.
+  
+  Формула: ROI = ((Projected_Revenue - Total_Cost) / Total_Cost) × 100%
+properties:
+  roi:
+    type: number
+    description: ROI в процентах
+    example: 189.5
+  projected_revenue:
+    type: number
+    description: Прогнозируемый доход (руб.)
+    example: 135356
+  total_cost:
+    type: number
+    description: Общие затраты (руб.)
+    example: 46768
+  net_profit:
+    type: number
+    description: Чистая прибыль (руб.)
+    example: 88588
+  details:
+    type: object
+    properties:
+      revenue_components:
+        type: object
+        properties:
+          cross_audience_value:
+            type: number
+            description: Доступ к аудитории партнера
+            example: 24000
+          new_product_value:
+            type: number
+            description: Ценность нового продукта
+            example: 80000
+          brand_exposure_value:
+            type: number
+            description: Узнаваемость бренда
+            example: 120
+          gross_revenue:
+            type: number
+            description: Валовый доход до синергии
+            example: 104120
+      synergy:
+        type: object
+        properties:
+          compatibility_score:
+            type: number
+            description: Балл совместимости
+            example: 0.82
+          multiplier:
+            type: number
+            description: Множитель синергии
+            example: 1.3
+      costs:
+        type: object
+        properties:
+          time_investment:
+            type: number
+            description: Инвестиции времени (руб.)
+            example: 20000
+          marketing_budget:
+            type: number
+            description: Маркетинговый бюджет
+            example: 15000
+          operational_costs:
+            type: number
+            description: Операционные расходы
+            example: 5000
+          platform_commission:
+            type: number
+            description: Комиссия платформы
+            example: 6768
+  recommendation:
+    type: object
+    properties:
+      level:
+        type: string
+        enum: [excellent, good, moderate, low, negative]
+        example: excellent
+      message:
+        type: string
+        example: "Отличный ROI! Коллаборация высоко рекомендуется."
+      action:
+        type: string
+        enum: [proceed, consider, analyze, optimize, reconsider]
+        example: proceed
+  payback_estimate:
+    type: object
+    properties:
+      months:
+        type: integer
+        description: Месяцев до окупаемости
+        example: 2
+      description:
+        type: string
+        example: "Быстрая окупаемость"
+required:
+  - roi
+  - projected_revenue
+  - total_cost
+  - net_profit

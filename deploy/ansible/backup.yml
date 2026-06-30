@@ -1,0 +1,12 @@
+---
+# Setup backup cron and run initial backup
+#
+# Usage:
+#   ansible-playbook backup.yml
+#
+- name: Collabix — Backup Setup
+  hosts: collabix
+  become: yes
+
+  roles:
+    - backup

@@ -1,0 +1,93 @@
+get:
+  tags:
+    - Game
+  summary: Состояние игры
+  description: Получить полное состояние игровой сессии
+  operationId: getGameState
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Состояние игры
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  session:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                      status:
+                        type: string
+                        enum: [waiting, active, voting, finished]
+                      current_round:
+                        type: integer
+                      max_rounds:
+                        type: integer
+                      join_code:
+                        type: string
+                  participants:
+                    type: array
+                    items:
+                      $ref: '../../../components/schemas/GameParticipant.yaml'
+                  current_turn:
+                    type: object
+                    properties:
+                      partner_id:
+                        type: string
+                        format: uuid
+                      company_name:
+                        type: string
+                      position:
+                        type: integer
+                      level:
+                        type: string
+                  leaderboard:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        partner_id:
+                          type: string
+                          format: uuid
+                        company_name:
+                          type: string
+                        chips:
+                          type: integer
+                        position:
+                          type: integer
+                  round_collaborations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        initiator:
+                          $ref: '../../../components/schemas/PartnerSummary.yaml'
+                        votes_count:
+                          type: integer
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../../components/responses/NotFound.yaml'

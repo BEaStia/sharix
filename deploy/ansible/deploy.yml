@@ -1,0 +1,17 @@
+---
+# Deploy/update application (pull code, rebuild, migrate)
+#
+# Usage:
+#   ansible-playbook deploy.yml
+#
+- name: Collabix — Deploy Update
+  hosts: collabix
+  become: yes
+
+  roles:
+    - app
+
+  post_tasks:
+    - name: Print deploy result
+      ansible.builtin.debug:
+        msg: "✅ Deploy complete! https://{{ domain }}"

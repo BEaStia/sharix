@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: Collabix API
+  description: |
+    API платформы для поиска и организации бизнес-партнёрств через игровые механики.
+    
+    ## Основные возможности
+    - Поиск партнеров с расчетом совместимости
+    - Калькулятор ROI коллаборации
+    - Игровые механики (квесты, игровые сессии)
+    - Управление коллаборациями
+    - Telegram бот интеграция
+    
+    ## Авторизация
+    API использует JWT токены. Получите токен через `POST /api/v1/partners` 
+    и передавайте его в заголовке `Authorization: Bearer {token}`
+    
+    ## Формат ответов
+    Все ответы возвращаются в формате:
+    ```json
+    {
+      "data": { ... }  // или массив для списков
+    }
+    ```
+    
+    ## Формулы
+    
+    ### Совместимость партнеров
+    ```
+    Совместимость = (Niche × 0.3) + (Geo × 0.2) + (KPI × 0.2) + (Services × 0.3)
+    ```
+    
+    ### ROI коллаборации
+    ```
+    ROI = ((Projected_Revenue - Total_Cost) / Total_Cost) × 100%
+    ```
+  version: 1.0.0
+  contact:
+    name: Collabix Support
+    email: api@igor-pavlov.ru
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development
+  - url: https://clb.igor-pavlov.ru
+    description: Production
+
+tags:
+  - name: Partners
+    description: Управление партнерами и поиск
+  - name: Services
+    description: Услуги партнера
+  - name: Collaborations
+    description: Коллаборации между партнерами
+  - name: Calculator
+    description: Расчеты совместимости и ROI
+  - name: Quests
+    description: Квесты и задания
+  - name: Game
+    description: Игровые сессии и карточки
+  - name: References
+    description: Справочники (ниши, локации)
+  - name: Telegram
+    description: Telegram Bot интеграция
+
+paths:
+  # Partners
+  /api/v1/partners:
+    $ref: './paths/partners/index.yaml'
+  /api/v1/partners/{id}:
+    $ref: './paths/partners/show.yaml'
+  /api/v1/partners/{id}/matches:
+    $ref: './paths/partners/matches.yaml'
+  /api/v1/partners/{id}/kpis:
+    $ref: './paths/partners/kpis.yaml'
+  /api/v1/partners/search:
+    $ref: './paths/partners/search.yaml'
+
+  # Services
+  /api/v1/services:
+    $ref: './paths/services/index.yaml'
+  /api/v1/services/{id}:
+    $ref: './paths/services/show.yaml'
+
+  # Collaborations
+  /api/v1/collaborations:
+    $ref: './paths/collaborations/index.yaml'
+  /api/v1/collaborations/{id}:
+    $ref: './paths/collaborations/show.yaml'
+  /api/v1/collaborations/{id}/propose:
+    $ref: './paths/collaborations/propose.yaml'
+  /api/v1/collaborations/{id}/accept:
+    $ref: './paths/collaborations/accept.yaml'
+  /api/v1/collaborations/{id}/reject:
+    $ref: './paths/collaborations/reject.yaml'
+  /api/v1/collaborations/{id}/roi:
+    $ref: './paths/collaborations/roi.yaml'
+
+  # Calculator
+  /api/v1/calculator/compatibility:
+    $ref: './paths/calculator/compatibility.yaml'
+  /api/v1/calculator/roi:
+    $ref: './paths/calculator/roi.yaml'
+  /api/v1/calculator/partner_score:
+    $ref: './paths/calculator/partner_score.yaml'
+
+  # Quests
+  /api/v1/quests:
+    $ref: './paths/quests/index.yaml'
+  /api/v1/quests/{id}:
+    $ref: './paths/quests/show.yaml'
+  /api/v1/quests/{id}/start:
+    $ref: './paths/quests/start.yaml'
+  /api/v1/quests/{id}/complete:
+    $ref: './paths/quests/complete.yaml'
+
+  # Game Sessions
+  /api/v1/game/sessions:
+    $ref: './paths/game/sessions/index.yaml'
+  /api/v1/game/sessions/{id}:
+    $ref: './paths/game/sessions/show.yaml'
+  /api/v1/game/sessions/{id}/join:
+    $ref: './paths/game/sessions/join.yaml'
+  /api/v1/game/sessions/{id}/start:
+    $ref: './paths/game/sessions/start.yaml'
+  /api/v1/game/sessions/{id}/roll:
+    $ref: './paths/game/sessions/roll.yaml'
+  /api/v1/game/sessions/{id}/vote:
+    $ref: './paths/game/sessions/vote.yaml'
+  /api/v1/game/sessions/{id}/state:
+    $ref: './paths/game/sessions/state.yaml'
+
+  # Game Cards
+  /api/v1/game/cards:
+    $ref: './paths/game/cards/index.yaml'
+  /api/v1/game/cards/{id}:
+    $ref: './paths/game/cards/show.yaml'
+
+  # References
+  /api/v1/niches:
+    $ref: './paths/references/niches.yaml'
+  /api/v1/locations:
+    $ref: './paths/references/locations.yaml'
+
+  # Telegram
+  /api/v1/telegram/webhook:
+    $ref: './paths/telegram/webhook.yaml'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT токен авторизации
+
+  schemas: {}
+  responses: {}
+  headers: {}

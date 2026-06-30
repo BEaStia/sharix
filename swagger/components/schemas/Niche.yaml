@@ -1,0 +1,47 @@
+type: object
+description: Ниша бизнеса
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    description: Название ниши
+    example: "Фитнес"
+  description:
+    type: string
+    nullable: true
+    description: Описание ниши
+  level:
+    type: integer
+    description: Уровень вложенности (0 - корневая)
+    example: 1
+  parent:
+    type: object
+    nullable: true
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        type: string
+  children:
+    type: array
+    items:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        level:
+          type: integer
+    description: Дочерние ниши (если запрошено include_children)
+  partners_count:
+    type: integer
+    description: Количество партнеров (если запрошено include_counts)
+required:
+  - id
+  - name
+  - level

@@ -1,0 +1,41 @@
+type: object
+description: Игровая карточка
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    description: Название карточки
+    example: "Нутрициолог"
+  description:
+    type: string
+    nullable: true
+    description: Описание
+  level:
+    type: string
+    enum: [local, city, federal, global]
+    description: Уровень карточки
+  image_url:
+    type: string
+    format: uri
+    nullable: true
+    description: URL изображения
+  special:
+    type: boolean
+    description: Специальная карточка
+  special_type:
+    type: string
+    nullable: true
+    enum: [collaborate_with_neighbor, double_chips, skip_turn, choose_level]
+    description: Тип спец. задания
+  niche:
+    type: string
+    nullable: true
+    description: Название ниши
+    example: "Здоровье"
+required:
+  - id
+  - name
+  - level
+  - special

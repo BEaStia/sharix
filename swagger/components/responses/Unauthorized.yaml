@@ -1,0 +1,7 @@
+description: Требуется авторизация
+content:
+  application/json:
+    schema:
+      $ref: '../schemas/Error.yaml'
+    example:
+      error: "Требуется авторизация"

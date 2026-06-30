@@ -1,0 +1,12 @@
+type: object
+description: Краткая информация о модераторе
+properties:
+  id:
+    type: string
+    format: uuid
+  company_name:
+    type: string
+    example: "Организатор игры"
+required:
+  - id
+  - company_name

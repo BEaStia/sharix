@@ -1,0 +1,81 @@
+type: object
+description: Партнер/бизнес на платформе
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Уникальный идентификатор
+  company_name:
+    type: string
+    description: Название компании
+    example: "Фитнес-студия 'Энергия'"
+  website:
+    type: string
+    format: uri
+    description: Веб-сайт компании
+    example: "https://energia-fitness.ru"
+  description:
+    type: string
+    description: Описание компании
+  level:
+    type: string
+    enum: [local, city, federal, global]
+    description: Уровень партнера
+  partner_type:
+    type: string
+    enum: [owner, marketing, self_employed]
+    description: Тип партнера
+  collaboration_budget:
+    type: integer
+    nullable: true
+    description: Бюджет на коллаборации (руб.)
+    example: 50000
+  verified:
+    type: boolean
+    description: Верифицирован ли партнер
+  rating:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 5
+    description: Рейтинг партнера
+  chips_count:
+    type: integer
+    description: Количество фишек (игровая валюта)
+  success_rate:
+    type: number
+    nullable: true
+    description: Процент успешных коллабораций
+    example: 85.5
+  niches:
+    type: array
+    items:
+      type: string
+    description: Список ниш партнера
+    example: ["Фитнес", "Здоровье"]
+  locations:
+    type: array
+    items:
+      type: string
+    description: Список локаций партнера
+    example: ["Москва", "Санкт-Петербург"]
+  services:
+    type: array
+    items:
+      $ref: './Service.yaml'
+    description: Услуги партнера (если запрошено include_services)
+  kpi:
+    $ref: './KPI.yaml'
+    description: Текущие KPI (если запрошено include_kpi)
+  stats:
+    $ref: './PartnerStats.yaml'
+    description: Статистика партнера (если запрошено include_stats)
+required:
+  - id
+  - company_name
+  - level
+  - verified
+  - rating
+  - chips_count
+  - niches
+  - locations

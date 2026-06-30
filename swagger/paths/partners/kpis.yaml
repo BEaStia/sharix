@@ -1,0 +1,36 @@
+get:
+  tags:
+    - Partners
+  summary: KPI партнера
+  description: Получить историю KPI метрик партнера
+  operationId: getPartnerKpis
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID партнера
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: KPI метрики
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/KPI.yaml'
+                description: История KPI (последние 12 записей)
+              current:
+                $ref: '../../components/schemas/KPI.yaml'
+                description: Текущие KPI
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

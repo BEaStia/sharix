@@ -1,0 +1,63 @@
+post:
+  tags:
+    - Telegram
+  summary: Telegram Webhook
+  description: |
+    Эндпоинт для получения обновлений от Telegram Bot API.
+    
+    **Не требует авторизации** - используется только Telegram серверами.
+    
+    Поддерживаемые команды бота:
+    - `/start` - регистрация/вход (при первом входе бот запросит название компании следующим сообщением)
+    - `/profile` - профиль партнера
+    - `/quest` - получить квест
+    - `/find` - найти партнера
+    - `/game` - игровые сессии
+    - `/collab` - мои коллаборации
+    - `/help` - справка
+  operationId: telegramWebhook
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          description: Telegram Update object
+          properties:
+            update_id:
+              type: integer
+            message:
+              type: object
+              properties:
+                message_id:
+                  type: integer
+                from:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    username:
+                      type: string
+                    first_name:
+                      type: string
+                chat:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    type:
+                      type: string
+                text:
+                  type: string
+            callback_query:
+              type: object
+              properties:
+                id:
+                  type: string
+                from:
+                  type: object
+                data:
+                  type: string
+  responses:
+    '200':
+      description: Webhook обработан

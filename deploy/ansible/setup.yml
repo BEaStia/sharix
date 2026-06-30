@@ -1,0 +1,24 @@
+---
+# Initial server setup only (packages, firewall, docker, swap)
+#
+# Usage:
+#   ansible-playbook setup.yml
+#
+- name: Collabix — Initial Server Setup
+  hosts: collabix
+  become: yes
+
+  roles:
+    - common
+    - docker
+
+  post_tasks:
+    - name: Print setup result
+      ansible.builtin.debug:
+        msg: |
+          ✅ Server setup complete!
+
+          Next steps:
+            1. Configure DNS: {{ domain }} → {{ ansible_host }}
+            2. Run: ansible-playbook deploy.yml
+            3. Run: ansible-playbook ssl.yml

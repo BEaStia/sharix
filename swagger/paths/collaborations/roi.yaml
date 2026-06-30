@@ -1,0 +1,31 @@
+get:
+  tags:
+    - Collaborations
+  summary: ROI коллаборации
+  description: Рассчитать и получить ROI для коллаборации
+  operationId: getCollaborationRoi
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: ROI коллаборации
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/RoiResult.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '422':
+      description: Не указан целевой партнер

@@ -1,0 +1,50 @@
+type: object
+description: Услуга партнера
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    description: Название услуги
+    example: "Персональная тренировка"
+  description:
+    type: string
+    nullable: true
+    description: Описание услуги
+  price_from:
+    type: integer
+    nullable: true
+    description: Цена от (руб.)
+    example: 2000
+  price_to:
+    type: integer
+    nullable: true
+    description: Цена до (руб.)
+    example: 5000
+  price_range:
+    type: string
+    description: Диапазон цен
+    example: "2 000 - 5 000 ₽"
+  average_price:
+    type: integer
+    nullable: true
+    description: Средняя цена
+    example: 3500
+  duration_days:
+    type: integer
+    nullable: true
+    description: Длительность (дни)
+    example: 30
+  active:
+    type: boolean
+    description: Активна ли услуга
+  niche:
+    type: string
+    nullable: true
+    description: Название ниши
+    example: "Фитнес"
+required:
+  - id
+  - name
+  - active

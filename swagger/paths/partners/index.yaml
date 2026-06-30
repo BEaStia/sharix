@@ -1,0 +1,148 @@
+get:
+  tags:
+    - Partners
+  summary: Список партнеров
+  description: Получить список верифицированных партнеров с фильтрацией и пагинацией
+  operationId: getPartners
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: page
+      in: query
+      description: Номер страницы
+      schema:
+        type: integer
+        default: 1
+    - name: per_page
+      in: query
+      description: Записей на странице
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+    - name: niche_ids
+      in: query
+      description: Фильтр по нишам
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      style: form
+      explode: true
+    - name: location_ids
+      in: query
+      description: Фильтр по локациям
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      style: form
+      explode: true
+    - name: level
+      in: query
+      description: Фильтр по уровню
+      schema:
+        type: string
+        enum: [local, city, federal, global]
+    - name: budget_min
+      in: query
+      description: Минимальный бюджет
+      schema:
+        type: number
+    - name: budget_max
+      in: query
+      description: Максимальный бюджет
+      schema:
+        type: number
+  responses:
+    '200':
+      description: Успешный ответ
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/PartnerSummary.yaml'
+              meta:
+                $ref: '../../components/schemas/PaginationMeta.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+
+post:
+  tags:
+    - Partners
+  summary: Регистрация партнера
+  description: Создание нового аккаунта партнера. Возвращает JWT токен.
+  operationId: createPartner
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - partner
+          properties:
+            partner:
+              type: object
+              required:
+                - company_name
+                - contact_email
+                - password
+              properties:
+                company_name:
+                  type: string
+                  description: Название компании
+                  example: "Моя компания"
+                contact_email:
+                  type: string
+                  format: email
+                  description: Email для связи
+                password:
+                  type: string
+                  minLength: 6
+                  description: Пароль
+                password_confirmation:
+                  type: string
+                  description: Подтверждение пароля
+                website:
+                  type: string
+                  format: uri
+                inn:
+                  type: string
+                  description: ИНН для верификации
+                partner_type:
+                  type: string
+                  enum: [owner, marketing, self_employed]
+                collaboration_budget:
+                  type: number
+                niche_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                location_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+  responses:
+    '201':
+      description: Партнер создан
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Partner.yaml'
+              token:
+                type: string
+                description: JWT токен для авторизации
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'

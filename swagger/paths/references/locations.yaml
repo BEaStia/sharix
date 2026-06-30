@@ -1,0 +1,35 @@
+get:
+  tags:
+    - References
+  summary: Список локаций
+  description: Получить справочник локаций
+  operationId: getLocations
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: location_type
+      in: query
+      description: Фильтр по типу
+      schema:
+        type: string
+        enum: [city, region, country, global]
+    - name: parent_id
+      in: query
+      description: Фильтр по родительской локации
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Список локаций
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/Location.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'

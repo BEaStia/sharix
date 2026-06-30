@@ -1,0 +1,117 @@
+get:
+  tags:
+    - Partners
+  summary: Детали партнера
+  description: Получить полную информацию о партнере
+  operationId: getPartner
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: ID партнера
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Успешный ответ
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Partner.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+
+put:
+  tags:
+    - Partners
+  summary: Обновить партнера
+  description: Обновить информацию о своем профиле партнера
+  operationId: updatePartner
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            partner:
+              type: object
+              properties:
+                company_name:
+                  type: string
+                website:
+                  type: string
+                description:
+                  type: string
+                collaboration_budget:
+                  type: number
+                niche_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                location_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+  responses:
+    '200':
+      description: Партнер обновлен
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Partner.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      description: Доступ запрещен
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/Error.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'
+
+delete:
+  tags:
+    - Partners
+  summary: Деактивировать партнера
+  description: Деактивировать свой аккаунт партнера
+  operationId: deletePartner
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '204':
+      description: Партнер деактивирован
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      description: Доступ запрещен

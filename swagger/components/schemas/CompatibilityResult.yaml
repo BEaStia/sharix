@@ -1,0 +1,58 @@
+type: object
+description: |
+  Результат расчета совместимости партнеров.
+  
+  Формула: Совместимость = (Niche × 0.3) + (Geo × 0.2) + (KPI × 0.2) + (Services × 0.3)
+properties:
+  score:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 1
+    description: Общий балл совместимости (0-1)
+    example: 0.82
+  percentage:
+    type: number
+    description: Совместимость в процентах
+    example: 82.0
+  details:
+    type: object
+    properties:
+      niche_match:
+        type: number
+        description: Совпадение ниш (0-1)
+        example: 0.8
+      geo_match:
+        type: number
+        description: Совпадение географии (0-1)
+        example: 1.0
+      kpi_match:
+        type: number
+        description: Совпадение KPI (0-1)
+        example: 0.75
+      service_complementarity:
+        type: number
+        description: Дополняемость услуг (0-1)
+        example: 0.85
+  recommendation:
+    $ref: './CompatibilityRecommendation.yaml'
+  weights_used:
+    type: object
+    properties:
+      niche:
+        type: number
+        example: 0.3
+      geo:
+        type: number
+        example: 0.2
+      kpi:
+        type: number
+        example: 0.2
+      services:
+        type: number
+        example: 0.3
+required:
+  - score
+  - percentage
+  - details
+  - recommendation

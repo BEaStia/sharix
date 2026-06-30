@@ -1,0 +1,50 @@
+# ===========================================
+# Collabix Ansible Variables
+# ===========================================
+
+# App
+app_name: collabix
+app_dir: /opt/collabix
+deploy_dir: "{{ app_dir }}/deploy"
+domain: clb.igor-pavlov.ru
+certbot_email: admin@igor-pavlov.ru
+
+# Git
+git_repo: "https://github.com/your-username/collabix.git"
+git_branch: main
+
+# Database
+postgres_user: collabix
+postgres_db: collabix_production
+# Set COLLABIX_POSTGRES_PASSWORD env var or override in vault
+postgres_password: "{{ lookup('env', 'COLLABIX_POSTGRES_PASSWORD') | default('CHANGE_ME', true) }}"
+
+# Redis
+redis_url: "redis://redis:6379/0"
+
+# Rails
+rails_env: production
+# Generate with: openssl rand -hex 64
+secret_key_base: "{{ lookup('env', 'COLLABIX_SECRET_KEY_BASE') | default('CHANGE_ME', true) }}"
+rails_master_key: "{{ lookup('env', 'COLLABIX_MASTER_KEY') | default('', true) }}"
+
+# Telegram
+telegram_bot_token: "{{ lookup('env', 'COLLABIX_TELEGRAM_TOKEN') | default('', true) }}"
+
+# Admin
+admin_email: admin@igor-pavlov.ru
+admin_password: "{{ lookup('env', 'COLLABIX_ADMIN_PASSWORD') | default('CHANGE_ME', true) }}"
+
+# Sidekiq
+sidekiq_concurrency: 5
+sidekiq_username: admin
+sidekiq_password: "{{ lookup('env', 'COLLABIX_SIDEKIQ_PASSWORD') | default('CHANGE_ME', true) }}"
+
+# Backup
+backup_dir: "{{ app_dir }}/backups"
+backup_retention_days: 7
+backup_cron_hour: 3
+backup_cron_minute: 0
+
+# Swap
+swap_size: "2G"

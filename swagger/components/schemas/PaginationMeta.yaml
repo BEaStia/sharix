@@ -1,0 +1,24 @@
+type: object
+description: Метаданные пагинации
+properties:
+  current_page:
+    type: integer
+    description: Текущая страница
+    example: 1
+  total_pages:
+    type: integer
+    description: Всего страниц
+    example: 10
+  total_count:
+    type: integer
+    description: Всего записей
+    example: 195
+  per_page:
+    type: integer
+    description: Записей на странице
+    example: 20
+required:
+  - current_page
+  - total_pages
+  - total_count
+  - per_page

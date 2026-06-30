@@ -1,0 +1,77 @@
+get:
+  tags:
+    - Collaborations
+  summary: Детали коллаборации
+  operationId: getCollaboration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Детали коллаборации
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Collaboration.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+
+put:
+  tags:
+    - Collaborations
+  summary: Обновить коллаборацию
+  operationId: updateCollaboration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            collaboration:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                hypotheses:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/Hypothesis.yaml'
+  responses:
+    '200':
+      description: Коллаборация обновлена
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Collaboration.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      description: Доступ запрещен
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'

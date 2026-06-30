@@ -1,0 +1,58 @@
+---
+# Rollback to a specific git commit
+#
+# Usage:
+#   ansible-playbook rollback.yml -e "rollback_commit=abc123"
+#
+- name: Collabix — Rollback
+  hosts: collabix
+  become: yes
+
+  vars_prompt:
+    - name: rollback_commit
+      prompt: "Git commit/tag to rollback to"
+      private: no
+
+  tasks:
+    - name: Check out specific commit
+      ansible.builtin.git:
+        repo: "{{ git_repo }}"
+        dest: "{{ app_dir }}"
+        version: "{{ rollback_commit }}"
+        force: yes
+
+    - name: Rebuild and restart
+      ansible.builtin.command: "{{ item }}"
+      args:
+        chdir: "{{ deploy_dir }}"
+      loop:
+        - docker compose build
+        - docker compose down
+        - docker compose up -d
+
+    - name: Wait for database
+      ansible.builtin.command: docker compose exec -T db pg_isready -U {{ postgres_user }}
+      args:
+        chdir: "{{ deploy_dir }}"
+      register: db_ready
+      retries: 30
+      delay: 2
+      until: db_ready.rc == 0
+
+    - name: Run migrations
+      ansible.builtin.command: docker compose exec -T app rails db:migrate
+      args:
+        chdir: "{{ deploy_dir }}"
+
+    - name: Health check
+      ansible.builtin.uri:
+        url: "http://localhost:3000/up"
+        method: GET
+        status_code: 200
+      retries: 10
+      delay: 5
+      ignore_errors: yes
+
+    - name: Print result
+      ansible.builtin.debug:
+        msg: "✅ Rolled back to {{ rollback_commit }}"

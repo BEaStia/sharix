@@ -1,0 +1,22 @@
+type: object
+description: Информация о текущем ходе
+properties:
+  partner_id:
+    type: string
+    format: uuid
+  company_name:
+    type: string
+    example: "Фитнес-студия 'Энергия'"
+  position:
+    type: integer
+    description: Позиция на поле
+    example: 15
+  level:
+    type: string
+    enum: [local, city, federal, global]
+    description: Текущий уровень
+required:
+  - partner_id
+  - company_name
+  - position
+  - level

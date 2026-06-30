@@ -1,0 +1,63 @@
+post:
+  tags:
+    - Quests
+  summary: Начать квест
+  description: |
+    Начать выполнение квеста. 
+    
+    В зависимости от типа квеста будет назначена:
+    - **collaboration**: карточка из смежной ниши
+    - **networking**: потенциальный партнер для контакта
+    - **unconventional**: карточка из совершенно другой сферы
+  operationId: startQuest
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '201':
+      description: Квест начат
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/PartnerQuest.yaml'
+              assignment:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum: [collaboration, networking, unconventional]
+                  time_limit_minutes:
+                    type: integer
+                  reward_chips:
+                    type: integer
+                  expires_at:
+                    type: string
+                    format: date-time
+                  card:
+                    $ref: '../../components/schemas/Card.yaml'
+                  partner:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  instructions:
+                    type: string
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '422':
+      description: Уже есть активный квест этого типа
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              active_quest:
+                $ref: '../../components/schemas/PartnerQuest.yaml'

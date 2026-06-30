@@ -1,0 +1,34 @@
+post:
+  tags:
+    - Collaborations
+  summary: Принять коллаборацию
+  description: Принять предложенную коллаборацию (только target)
+  operationId: acceptCollaboration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Коллаборация принята
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Collaboration.yaml'
+              message:
+                type: string
+                example: "Коллаборация принята"
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      description: Только получатель может принять
+    '422':
+      description: Невозможно принять в текущем статусе

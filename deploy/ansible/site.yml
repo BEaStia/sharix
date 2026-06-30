@@ -1,0 +1,45 @@
+---
+# Full setup from scratch: server → docker → app → SSL → backup
+#
+# Usage:
+#   ansible-playbook site.yml
+#
+- name: Collabix — Full Server Setup
+  hosts: collabix
+  become: yes
+
+  roles:
+    - common
+    - docker
+    - app
+    - ssl
+    - backup
+
+  post_tasks:
+    - name: Setup Telegram webhook
+      ansible.builtin.uri:
+        url: "https://api.telegram.org/bot{{ telegram_bot_token }}/setWebhook"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          url: "https://{{ domain }}/api/v1/telegram/webhook"
+      when: telegram_bot_token | length > 0
+      ignore_errors: yes
+
+    - name: Print deployment summary
+      ansible.builtin.debug:
+        msg: |
+          ✅ Collabix deployed successfully!
+
+          🔗 URLs:
+            API:     https://{{ domain }}/api/v1/
+            Swagger: https://{{ domain }}/api-docs
+            Admin:   https://{{ domain }}/admin
+            Sidekiq: https://{{ domain }}/sidekiq
+            Health:  https://{{ domain }}/up
+
+          📋 Credentials:
+            Admin:   {{ admin_email }}
+            Sidekiq: {{ sidekiq_username }}
+
+          💾 Backups: daily at {{ backup_cron_hour }}:{{ '%02d' | format(backup_cron_minute) }}

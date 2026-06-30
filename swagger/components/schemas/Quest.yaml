@@ -1,0 +1,49 @@
+type: object
+description: Квест для партнера
+properties:
+  id:
+    type: string
+    format: uuid
+  title:
+    type: string
+    description: Название квеста
+    example: "Придумай коллаборацию"
+  description:
+    type: string
+    nullable: true
+    description: Описание квеста
+  instructions:
+    type: string
+    nullable: true
+    description: Инструкции по выполнению
+  quest_type:
+    type: string
+    enum: [collaboration, networking, unconventional]
+    description: Тип квеста
+  difficulty:
+    type: string
+    enum: [easy, medium, hard]
+    description: Сложность
+  time_limit_minutes:
+    type: integer
+    description: Лимит времени (минуты)
+    example: 30
+  reward_chips:
+    type: integer
+    description: Награда в фишках
+    example: 3
+  active:
+    type: boolean
+    description: Активен ли квест
+  target_niche:
+    type: string
+    nullable: true
+    description: Целевая ниша
+required:
+  - id
+  - title
+  - quest_type
+  - difficulty
+  - time_limit_minutes
+  - reward_chips
+  - active

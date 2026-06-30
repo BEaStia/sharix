@@ -1,0 +1,11 @@
+@import "active_admin/mixins";
+@import "active_admin/base";
+
+// Customizations
+$primary-color: #5c6bc0;
+
+body.active_admin {
+  .header {
+    background: $primary-color;
+  }
+}

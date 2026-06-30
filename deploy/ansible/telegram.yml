@@ -1,0 +1,44 @@
+---
+# Setup/update Telegram bot webhook
+#
+# Usage:
+#   ansible-playbook telegram.yml
+#
+- name: Collabix — Telegram Webhook Setup
+  hosts: collabix
+  become: yes
+
+  tasks:
+    - name: Set Telegram webhook
+      ansible.builtin.uri:
+        url: "https://api.telegram.org/bot{{ telegram_bot_token }}/setWebhook"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          url: "https://{{ domain }}/api/v1/telegram/webhook"
+        return_content: yes
+      register: webhook_result
+      when: telegram_bot_token | length > 0
+
+    - name: Print webhook result
+      ansible.builtin.debug:
+        msg: "{{ webhook_result.json }}"
+      when: telegram_bot_token | length > 0
+
+    - name: Get webhook info
+      ansible.builtin.uri:
+        url: "https://api.telegram.org/bot{{ telegram_bot_token }}/getWebhookInfo"
+        method: GET
+        return_content: yes
+      register: webhook_info
+      when: telegram_bot_token | length > 0
+
+    - name: Print webhook info
+      ansible.builtin.debug:
+        msg: "{{ webhook_info.json }}"
+      when: telegram_bot_token | length > 0
+
+    - name: No token configured
+      ansible.builtin.debug:
+        msg: "TELEGRAM_BOT_TOKEN not set. Set COLLABIX_TELEGRAM_TOKEN env var."
+      when: telegram_bot_token | length == 0

@@ -1,0 +1,8 @@
+description: Ресурс не найден
+content:
+  application/json:
+    schema:
+      $ref: '../schemas/Error.yaml'
+    example:
+      error: "Запись не найдена"
+      message: "Partner with id '123' not found"

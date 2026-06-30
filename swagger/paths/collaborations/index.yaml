@@ -1,0 +1,104 @@
+get:
+  tags:
+    - Collaborations
+  summary: Список коллабораций
+  description: Получить список коллабораций текущего пользователя
+  operationId: getCollaborations
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: status
+      in: query
+      description: Фильтр по статусу
+      schema:
+        type: string
+        enum: [draft, proposed, negotiating, agreed, completed, rejected]
+    - name: role
+      in: query
+      description: Роль пользователя в коллаборации
+      schema:
+        type: string
+        enum: [initiator, target]
+    - name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    - name: per_page
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    '200':
+      description: Список коллабораций
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/Collaboration.yaml'
+              meta:
+                $ref: '../../components/schemas/PaginationMeta.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+
+post:
+  tags:
+    - Collaborations
+  summary: Создать коллаборацию
+  description: Создать новую коллаборацию
+  operationId: createCollaboration
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - collaboration
+          properties:
+            collaboration:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  description: Название коллаборации
+                  example: "Совместная программа с нутрициологом"
+                description:
+                  type: string
+                  description: Описание коллаборации
+                target_id:
+                  type: string
+                  format: uuid
+                  description: ID целевого партнера
+                card_id:
+                  type: string
+                  format: uuid
+                  description: ID карточки (если из игры)
+                hypotheses:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/Hypothesis.yaml'
+                  description: Гипотезы синергии
+  responses:
+    '201':
+      description: Коллаборация создана
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Collaboration.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'

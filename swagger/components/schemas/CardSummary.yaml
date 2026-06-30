@@ -1,0 +1,16 @@
+type: object
+description: Краткая информация о карточке
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    example: "Нутрициолог"
+  level:
+    type: string
+    enum: [local, city, federal, global]
+required:
+  - id
+  - name
+  - level

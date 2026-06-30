@@ -1,0 +1,16 @@
+{
+  "name": "collabix-api-docs",
+  "version": "1.0.0",
+  "description": "Collabix API Documentation",
+  "scripts": {
+    "docs:serve": "redocly preview-docs compiled/openapi.yaml --port 8080",
+    "docs:build": "redocly build-docs compiled/openapi.yaml -o ../public/api-docs/index.html",
+    "docs:validate": "redocly lint compiled/openapi.yaml",
+    "docs:lint": "spectral lint compiled/openapi.yaml",
+    "docs:preview": "redocly preview-docs compiled/openapi.yaml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^1.5.0",
+    "@stoplight/spectral-cli": "^6.11.0"
+  }
+}

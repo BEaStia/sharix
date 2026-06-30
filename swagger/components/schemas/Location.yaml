@@ -1,0 +1,48 @@
+type: object
+description: Локация/география
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    description: Название локации
+    example: "Москва"
+  location_type:
+    type: string
+    enum: [country, region, city, district]
+    description: Тип локации
+  full_path:
+    type: string
+    description: Полный путь
+    example: "Россия / Москва"
+  parent:
+    type: object
+    nullable: true
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        type: string
+  children:
+    type: array
+    items:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        location_type:
+          type: string
+    description: Дочерние локации (если запрошено include_children)
+  partners_count:
+    type: integer
+    description: Количество партнеров (если запрошено include_counts)
+required:
+  - id
+  - name
+  - location_type
+  - full_path

@@ -1,0 +1,21 @@
+# Sidekiq Configuration
+# https://github.com/sidekiq/sidekiq/wiki/Advanced-Options
+
+:concurrency: <%= ENV.fetch('SIDEKIQ_CONCURRENCY', 5) %>
+
+:queues:
+  - [critical, 3]
+  - [default, 2]
+  - [mailers, 2]
+  - [notifications, 2]
+  - [analytics, 1]
+  - [low, 1]
+
+:limits:
+  notifications: 10  # Лимит для Telegram API
+
+# Расписание периодических задач (sidekiq-scheduler)
+# :schedule:
+#   cleanup_expired_quests:
+#     cron: '0 * * * *'  # Каждый час
+#     class: CleanupExpiredQuestsJob

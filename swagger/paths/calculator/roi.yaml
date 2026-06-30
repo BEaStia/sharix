@@ -1,0 +1,77 @@
+post:
+  tags:
+    - Calculator
+  summary: Расчет ROI
+  description: |
+    Рассчитать потенциальный ROI коллаборации между двумя партнерами.
+    
+    ## Формула
+    ```
+    ROI = ((Projected_Revenue - Total_Cost) / Total_Cost) × 100%
+    ```
+    
+    ## Компоненты дохода
+    - **Cross-Audience Value** — доступ к аудитории партнера
+    - **New Product Value** — ценность совместного продукта
+    - **Brand Exposure Value** — узнаваемость бренда
+    
+    ## Синергия
+    Доход умножается на коэффициент синергии в зависимости от совместимости:
+    - Совместимость > 0.95 → множитель 2.0
+    - Совместимость > 0.85 → множитель 1.5
+    - Совместимость > 0.70 → множитель 1.3
+    - Совместимость > 0.50 → множитель 1.15
+  operationId: calculateRoi
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - initiator_id
+            - target_id
+          properties:
+            initiator_id:
+              type: string
+              format: uuid
+              description: ID инициатора
+            target_id:
+              type: string
+              format: uuid
+              description: ID целевого партнера
+            marketing_budget:
+              type: number
+              description: Бюджет на маркетинг (опционально)
+            operational_costs:
+              type: number
+              description: Операционные расходы (опционально)
+            hours:
+              type: integer
+              description: Часы на организацию (опционально)
+            conversion_rate:
+              type: number
+              description: Ожидаемая конверсия (по умолчанию 0.03)
+  responses:
+    '200':
+      description: Результат расчета ROI
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  initiator:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  target:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  roi:
+                    $ref: '../../components/schemas/RoiResult.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

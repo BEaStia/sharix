@@ -1,0 +1,19 @@
+type: object
+description: Статистика партнера
+properties:
+  total_collaborations:
+    type: integer
+    description: Всего коллабораций
+    example: 15
+  completed_collaborations:
+    type: integer
+    description: Завершенных коллабораций
+    example: 12
+  active_quests:
+    type: integer
+    description: Активных квестов
+    example: 2
+required:
+  - total_collaborations
+  - completed_collaborations
+  - active_quests

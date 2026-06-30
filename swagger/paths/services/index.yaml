@@ -1,0 +1,86 @@
+get:
+  tags:
+    - Services
+  summary: Список услуг партнера
+  description: Получить список услуг текущего партнера
+  operationId: getServices
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: active_only
+      in: query
+      description: Только активные услуги
+      schema:
+        type: boolean
+        default: false
+  responses:
+    '200':
+      description: Успешный ответ
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/Service.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+
+post:
+  tags:
+    - Services
+  summary: Создать услугу
+  description: Добавить новую услугу партнера
+  operationId: createService
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - service
+          properties:
+            service:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  example: "Персональная тренировка"
+                description:
+                  type: string
+                price_from:
+                  type: integer
+                  example: 2000
+                price_to:
+                  type: integer
+                  example: 5000
+                duration_days:
+                  type: integer
+                  example: 30
+                niche_id:
+                  type: string
+                  format: uuid
+                active:
+                  type: boolean
+                  default: true
+  responses:
+    '201':
+      description: Услуга создана
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Service.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationError.yaml'

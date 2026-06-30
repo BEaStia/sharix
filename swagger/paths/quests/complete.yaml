@@ -1,0 +1,79 @@
+post:
+  tags:
+    - Quests
+  summary: Завершить квест
+  description: |
+    Завершить выполнение квеста.
+    
+    Для разных типов квестов требуются разные данные:
+    - **collaboration/networking**: текстовый ответ
+    - **unconventional**: минимум 3 гипотезы синергии
+    
+    После успешного завершения начисляются фишки и 
+    присылаются контакты потенциальных партнеров.
+  operationId: completeQuest
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            response:
+              type: string
+              description: Ответ на квест (описание коллаборации)
+            hypotheses:
+              type: array
+              items:
+                $ref: '../../components/schemas/Hypothesis.yaml'
+              description: Гипотезы (для unconventional, минимум 3)
+            collaboration:
+              type: object
+              description: Создать коллаборацию по результатам квеста
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                target_id:
+                  type: string
+                  format: uuid
+  responses:
+    '200':
+      description: Квест завершен
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/PartnerQuest.yaml'
+              chips_earned:
+                type: integer
+                description: Заработанные фишки
+              collaboration:
+                $ref: '../../components/schemas/Collaboration.yaml'
+                description: Созданная коллаборация (если указано)
+              contacts:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    company_name:
+                      type: string
+                    contact_email:
+                      type: string
+                description: Контакты потенциальных партнеров
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '422':
+      description: Неверный формат ответа для данного квеста

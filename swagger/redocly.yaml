@@ -1,0 +1,37 @@
+apis:
+  main:
+    root: compiled/openapi.yaml
+
+theme:
+  openapi:
+    theme:
+      colors:
+        primary:
+          main: '#5c6bc0'
+      typography:
+        fontFamily: '"Inter", sans-serif'
+        headings:
+          fontFamily: '"Inter", sans-serif'
+      sidebar:
+        backgroundColor: '#fafafa'
+      rightPanel:
+        backgroundColor: '#263238'
+
+rules:
+  info-description: warn
+  operation-description: warn
+  tag-description: warn
+  no-unresolved-refs: error
+  no-unused-components: warn
+  operation-operationId: error
+  operation-summary: error
+  path-parameters-defined: error
+  security-defined: error
+
+decorators:
+  info-description-override:
+    info:
+      description: |
+        # Collabix API
+        
+        API платформы для поиска бизнес-партнёрств через игровые механики.

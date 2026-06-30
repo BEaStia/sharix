@@ -1,0 +1,45 @@
+type: object
+description: Участник игровой сессии
+properties:
+  id:
+    type: string
+    format: uuid
+  partner:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      company_name:
+        type: string
+        example: "Фитнес-студия 'Энергия'"
+    required:
+      - id
+      - company_name
+  position:
+    type: integer
+    description: Позиция на игровом поле (1-40)
+    example: 15
+  level:
+    type: string
+    enum: [local, city, federal, global]
+    description: Текущий уровень
+  chips:
+    type: integer
+    description: Количество фишек
+    example: 5
+  turn_order:
+    type: integer
+    description: Порядок хода
+    example: 2
+  is_current_turn:
+    type: boolean
+    description: Сейчас ход этого участника
+required:
+  - id
+  - partner
+  - position
+  - level
+  - chips
+  - turn_order
+  - is_current_turn

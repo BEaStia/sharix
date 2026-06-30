@@ -1,0 +1,31 @@
+post:
+  tags:
+    - Game
+  summary: Присоединиться к игре
+  description: Присоединиться к ожидающей игровой сессии
+  operationId: joinGameSession
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Успешно присоединились
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../../components/schemas/GameSession.yaml'
+              participant:
+                $ref: '../../../components/schemas/GameParticipant.yaml'
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+    '422':
+      description: Невозможно присоединиться (игра заполнена или уже началась)

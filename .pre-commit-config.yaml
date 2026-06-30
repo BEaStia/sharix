@@ -1,0 +1,21 @@
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+  - repo: local
+    hooks:
+      - id: docs-fast
+        name: docs fast audit
+        entry: ruby scripts/check_docs.rb
+        language: system
+        types: [markdown]
+      - id: docs-full
+        name: docs full audit
+        entry: ruby scripts/check_docs.rb --all
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

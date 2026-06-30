@@ -1,0 +1,41 @@
+get:
+  tags:
+    - Game
+  summary: Список карточек
+  description: Получить список игровых карточек с фильтрацией
+  operationId: getCards
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: level
+      in: query
+      description: Фильтр по уровню
+      schema:
+        type: string
+        enum: [local, city, federal, global]
+    - name: regular_only
+      in: query
+      description: Только обычные карточки (без спец. заданий)
+      schema:
+        type: boolean
+        default: false
+    - name: special_only
+      in: query
+      description: Только специальные карточки
+      schema:
+        type: boolean
+        default: false
+  responses:
+    '200':
+      description: Успешный ответ
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../../components/schemas/Card.yaml'
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'

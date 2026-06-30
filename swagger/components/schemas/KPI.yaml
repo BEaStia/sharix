@@ -1,0 +1,43 @@
+type: object
+description: KPI метрики партнера
+properties:
+  id:
+    type: string
+    format: uuid
+  average_check:
+    type: integer
+    nullable: true
+    description: Средний чек (руб.)
+    example: 5000
+  nps_score:
+    type: number
+    nullable: true
+    description: NPS клиентов (-100 до 100)
+    example: 45
+  deal_cycle_days:
+    type: integer
+    nullable: true
+    description: Цикл сделки (дни)
+    example: 14
+  monthly_clients:
+    type: integer
+    nullable: true
+    description: Клиентов в месяц
+    example: 150
+  conversion_rate:
+    type: number
+    nullable: true
+    description: Конверсия (%)
+    example: 15.5
+  audience_reach:
+    type: integer
+    nullable: true
+    description: Охват аудитории
+    example: 10000
+  recorded_at:
+    type: string
+    format: date-time
+    description: Дата записи
+required:
+  - id
+  - recorded_at

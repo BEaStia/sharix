@@ -1,0 +1,62 @@
+post:
+  tags:
+    - Calculator
+  summary: Расчет совместимости
+  description: |
+    Рассчитать совместимость между двумя партнерами.
+    
+    ## Формула
+    ```
+    Совместимость = (Niche × 0.3) + (Geo × 0.2) + (KPI × 0.2) + (Services × 0.3)
+    ```
+    
+    ## Компоненты
+    
+    | Компонент | Вес | Описание |
+    |-----------|-----|----------|
+    | Niche | 0.3 | Совпадение/комплементарность ниш |
+    | Geo | 0.2 | Географическая близость |
+    | KPI | 0.2 | Схожесть бизнес-метрик |
+    | Services | 0.3 | Дополняемость услуг |
+  operationId: calculateCompatibility
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - partner1_id
+            - partner2_id
+          properties:
+            partner1_id:
+              type: string
+              format: uuid
+              description: ID первого партнера
+            partner2_id:
+              type: string
+              format: uuid
+              description: ID второго партнера
+  responses:
+    '200':
+      description: Результат расчета совместимости
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  partner1:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  partner2:
+                    $ref: '../../components/schemas/PartnerSummary.yaml'
+                  compatibility:
+                    $ref: '../../components/schemas/CompatibilityResult.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'

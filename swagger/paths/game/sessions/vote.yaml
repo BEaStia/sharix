@@ -1,0 +1,59 @@
+post:
+  tags:
+    - Game
+  summary: Проголосовать за коллаборацию
+  description: |
+    Проголосовать за лучшую коллаборацию в раунде.
+    
+    - Можно голосовать только во время фазы голосования
+    - Нельзя голосовать за свою коллаборацию
+    - Один голос в раунде
+    - Автор выигравшей коллаборации получает +1 фишку от каждого проголосовавшего
+  operationId: voteCollaboration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - collaboration_id
+          properties:
+            collaboration_id:
+              type: string
+              format: uuid
+              description: ID коллаборации, за которую голосуем
+  responses:
+    '200':
+      description: Голос учтен
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  vote:
+                    type: string
+                    format: uuid
+              message:
+                type: string
+                example: "Голос учтен"
+    '401':
+      $ref: '../../../components/responses/Unauthorized.yaml'
+    '422':
+      description: |
+        Ошибка голосования:
+        - Сейчас не время голосования
+        - Вы уже голосовали в этом раунде
+        - Нельзя голосовать за свою коллаборацию

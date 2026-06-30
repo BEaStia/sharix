@@ -1,0 +1,41 @@
+get:
+  tags:
+    - Quests
+  summary: Список квестов
+  description: Получить доступные квесты и активные квесты пользователя
+  operationId: getQuests
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: type
+      in: query
+      description: Фильтр по типу квеста
+      schema:
+        type: string
+        enum: [collaboration, networking, unconventional]
+    - name: difficulty
+      in: query
+      description: Фильтр по сложности
+      schema:
+        type: string
+        enum: [easy, medium, hard]
+  responses:
+    '200':
+      description: Список квестов
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '../../components/schemas/Quest.yaml'
+                description: Доступные квесты
+              active_quests:
+                type: array
+                items:
+                  $ref: '../../components/schemas/PartnerQuest.yaml'
+                description: Активные квесты пользователя
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'

@@ -1,0 +1,34 @@
+post:
+  tags:
+    - Collaborations
+  summary: Предложить коллаборацию
+  description: Перевести коллаборацию из draft в proposed
+  operationId: proposeCollaboration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Коллаборация предложена
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '../../components/schemas/Collaboration.yaml'
+              message:
+                type: string
+                example: "Коллаборация предложена"
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      description: Только инициатор может предложить
+    '422':
+      description: Невозможно предложить в текущем статусе
