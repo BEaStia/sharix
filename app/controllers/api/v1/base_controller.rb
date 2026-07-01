@@ -4,6 +4,8 @@ module Api
   module V1
     # Shared JSON API controller with bearer-token authentication.
     class BaseController < ActionController::API
+      include ActionController::HttpAuthentication::Token::ControllerMethods
+
       before_action :authenticate_partner!
 
       private
@@ -23,6 +25,15 @@ module Api
       end
 
       attr_reader :current_partner
+
+      def pagination_meta(collection)
+        {
+          current_page: collection.current_page,
+          per_page: collection.limit_value,
+          total_pages: collection.total_pages,
+          total_count: collection.total_count
+        }
+      end
 
       # Пагинация
       def page_params

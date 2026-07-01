@@ -10,11 +10,28 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
+ActiveRecord::Schema[7.2].define(version: 2024_01_31_000019) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
+
+  create_table "admin_users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_admin_users_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_admin_users_on_reset_password_token", unique: true
+  end
 
   create_table "cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
@@ -26,6 +43,8 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
     t.string "special_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "partner_example"
+    t.text "collaboration_hint"
     t.index ["level"], name: "index_cards_on_level"
     t.index ["niche_id"], name: "index_cards_on_niche_id"
     t.index ["special"], name: "index_cards_on_special"
@@ -63,6 +82,8 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
     t.integer "round"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "agreement_signed", default: false
+    t.datetime "agreement_signed_at"
     t.index ["card_id"], name: "index_collaborations_on_card_id"
     t.index ["game_session_id", "round"], name: "index_collaborations_on_game_session_id_and_round"
     t.index ["game_session_id"], name: "index_collaborations_on_game_session_id"
@@ -82,6 +103,8 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
     t.boolean "is_current_turn", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "drawn_card_ids", default: []
+    t.integer "extra_turns", default: 0, null: false
     t.index ["game_session_id", "partner_id"], name: "index_game_participants_on_game_session_id_and_partner_id", unique: true
     t.index ["game_session_id", "turn_order"], name: "index_game_participants_on_game_session_id_and_turn_order"
     t.index ["game_session_id"], name: "index_game_participants_on_game_session_id"
@@ -100,6 +123,8 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "is_final_round", default: false
+    t.datetime "final_round_started_at"
     t.index ["join_code"], name: "index_game_sessions_on_join_code", unique: true
     t.index ["moderator_id"], name: "index_game_sessions_on_moderator_id"
     t.index ["status"], name: "index_game_sessions_on_status"
@@ -233,7 +258,9 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000016) do
     t.string "jti", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "completed_quests_count", default: 0, null: false
     t.index ["active"], name: "index_partners_on_active"
+    t.index ["completed_quests_count"], name: "index_partners_on_completed_quests_count"
     t.index ["contact_email"], name: "index_partners_on_contact_email", unique: true
     t.index ["inn"], name: "index_partners_on_inn", unique: true, where: "(inn IS NOT NULL)"
     t.index ["jti"], name: "index_partners_on_jti", unique: true

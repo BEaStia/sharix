@@ -24,8 +24,8 @@ RSpec.describe 'Api::V1::Telegram Webhook' do
 
   before do
     allow(ENV).to receive(:fetch).with('TELEGRAM_BOT_TOKEN', nil).and_return('test_token')
-    api_double = instance_double(Telegram::Bot::Api, send_message: true, answer_callback_query: true)
-    client_double = instance_double(Telegram::Bot::Client, api: api_double)
+    api_double = double('telegram_api', send_message: true, answer_callback_query: true)
+    client_double = double('telegram_client', api: api_double)
     allow(Telegram::Bot::Client).to receive(:new).and_return(client_double)
   end
 
@@ -36,9 +36,10 @@ RSpec.describe 'Api::V1::Telegram Webhook' do
 
       post '/api/v1/telegram/webhook', params: telegram_update, as: :json
 
-      expect(TelegramBotService).to have_received(:process).with(
-        hash_including('update_id' => 123_456).and(excluding('unexpected'))
-      )
+      expect(TelegramBotService).to have_received(:process) do |payload|
+        expect(payload).to include('update_id' => 123_456)
+        expect(payload).not_to include('unexpected')
+      end
     end
 
     it 'returns 200 OK for valid update' do

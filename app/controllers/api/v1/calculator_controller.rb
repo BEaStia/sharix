@@ -88,10 +88,10 @@ module Api
         activity = calculate_activity(partner)
 
         # Итоговый скор по весам
-        (compatibility_score * 0.4) +
+        ((compatibility_score * 0.4) +
           (normalized_roi * 0.3) +
           (reliability * 0.2) +
-          (activity * 0.1)
+          (activity * 0.1)).round(4).to_f
       end
 
       def calculate_reliability(partner)

@@ -72,13 +72,13 @@ class TelegramBotService < ApplicationService
     return unless @message
 
     # Проверяем, идёт ли процесс верификации
-    if @text.present? && current_verify_step
+    if @text && current_verify_step
       handle_verify_step(@text.strip)
       return
     end
 
     # Обработка ввода названия компании после /start (legacy)
-    if @text.present? && pending_registration?
+    if @text && pending_registration?
       handle_registration_company_name(@text)
       return
     end
@@ -761,7 +761,7 @@ class TelegramBotService < ApplicationService
   # Verify state management
   def current_verify_step
     step = Rails.cache.read("#{CACHE_PREFIX}:verify_step:#{@user_id}")
-    step&.to_sym
+    step.is_a?(String) || step.is_a?(Symbol) ? step.to_sym : nil
   end
 
   def set_verify_step(step)

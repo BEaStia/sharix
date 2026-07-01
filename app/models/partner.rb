@@ -3,6 +3,7 @@
 # Партнер/Бизнес - основная сущность платформы
 class Partner < ApplicationRecord
   include Devise::JWT::RevocationStrategies::JTIMatcher
+  alias_attribute :email, :contact_email
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :trackable,

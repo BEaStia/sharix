@@ -12,6 +12,7 @@ require 'action_view/railtie'
 require 'sprockets/railtie' # Required for ActiveAdmin
 
 Bundler.require(*Rails.groups)
+require 'telegram/bot'
 
 module Collab
   class Application < Rails::Application

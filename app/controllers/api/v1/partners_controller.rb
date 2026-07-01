@@ -59,7 +59,7 @@ module Api
 
       # PUT /api/v1/partners/:id
       def update
-        authorize_partner!(@partner)
+        return unless authorize_partner!(@partner)
 
         if @partner.update(partner_params)
           render json: { data: partner_json(@partner) }
@@ -70,7 +70,7 @@ module Api
 
       # DELETE /api/v1/partners/:id
       def destroy
-        authorize_partner!(@partner)
+        return unless authorize_partner!(@partner)
 
         @partner.update!(active: false)
         head :no_content
@@ -106,9 +106,10 @@ module Api
       end
 
       def authorize_partner!(partner)
-        return if partner.id == current_partner.id
+        return true if partner.id == current_partner.id
 
         render json: { error: 'Доступ запрещен' }, status: :forbidden
+        false
       end
 
       def partner_params

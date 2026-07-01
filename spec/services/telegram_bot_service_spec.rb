@@ -5,8 +5,8 @@ require 'rails_helper'
 RSpec.describe TelegramBotService do
   let(:chat_id) { 99_999 }
   let(:user_id) { 99_999 }
-  let(:api_double) { instance_double(Telegram::Bot::Api, send_message: true, answer_callback_query: true) }
-  let(:bot_double) { instance_double(Telegram::Bot::Client, api: api_double) }
+  let(:api_double) { double('telegram_api', send_message: true, answer_callback_query: true) }
+  let(:bot_double) { double('telegram_client', api: api_double) }
 
   before do
     allow(ENV).to receive(:fetch).with('TELEGRAM_BOT_TOKEN', nil).and_return('test_token')
@@ -52,14 +52,14 @@ RSpec.describe TelegramBotService do
       it 'sets pending registration in cache' do
         params = build_message(text: '/start')
         allow(Rails.cache).to receive(:write)
-        allow(Rails.cache).to receive(:read).and_return(false, true)
+        allow(Rails.cache).to receive(:read).and_return(nil)
 
         described_class.process(params)
 
         expect(Rails.cache).to have_received(:write).with(
-          "telegram_registration:#{user_id}",
+          "telegram:registration:#{user_id}",
           true,
-          expires_in: 10.minutes
+          expires_in: 30.minutes
         )
       end
     end
@@ -71,7 +71,9 @@ RSpec.describe TelegramBotService do
       end
 
       before do
-        allow(Rails.cache).to receive(:read).with("telegram_registration:#{user_id}").and_return(true)
+        allow(Rails.cache).to receive(:read) do |key|
+          key == "telegram:registration:#{user_id}" ? true : nil
+        end
         allow(Rails.cache).to receive(:delete)
       end
 
@@ -81,7 +83,7 @@ RSpec.describe TelegramBotService do
         described_class.process(params)
 
         expect(partner.reload.company_name).to eq('ООО Ромашка')
-        expect(Rails.cache).to have_received(:delete).with("telegram_registration:#{user_id}")
+        expect(Rails.cache).to have_received(:delete).with("telegram:registration:#{user_id}")
         expect(api_double).to have_received(:send_message).with(
           hash_including(text: include('Профиль создан'))
         )
@@ -105,7 +107,9 @@ RSpec.describe TelegramBotService do
       end
 
       before do
-        allow(Rails.cache).to receive(:read).with("telegram_registration:#{user_id}").and_return(false)
+        allow(Rails.cache).to receive(:read) do |key|
+          key == "telegram:registration:#{user_id}" ? false : nil
+        end
       end
 
       it 'sends welcome with profile' do

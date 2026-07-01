@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :niche do
-    name { Faker::Industry.sector }
+    name { %w[Психология Нутрициология Маркетинг Финансы Юриспруденция].sample }
     description { Faker::Lorem.sentence }
     level { :local }
 

@@ -60,18 +60,21 @@ class RoiCalculatorService < ApplicationService
 
     # ROI
     roi = total_cost.positive? ? ((projected_revenue - total_cost) / total_cost * 100).round(2) : 0
+    projected_revenue = projected_revenue.round(2).to_f
+    total_cost = total_cost.round(2).to_f
+    net_profit = projected_revenue - total_cost
 
     {
-      roi: roi,
-      projected_revenue: projected_revenue.round(2),
-      total_cost: total_cost.round(2),
-      net_profit: (projected_revenue - total_cost).round(2),
+      roi: roi.to_f,
+      projected_revenue: projected_revenue,
+      total_cost: total_cost,
+      net_profit: net_profit,
       details: {
         revenue_components: {
-          cross_audience_value: cross_audience.round(2),
-          new_product_value: new_product.round(2),
-          brand_exposure_value: brand_exposure.round(2),
-          gross_revenue: gross_revenue.round(2)
+          cross_audience_value: cross_audience.round(2).to_f,
+          new_product_value: new_product.round(2).to_f,
+          brand_exposure_value: brand_exposure.round(2).to_f,
+          gross_revenue: gross_revenue.round(2).to_f
         },
         synergy: {
           compatibility_score: compatibility[:score],

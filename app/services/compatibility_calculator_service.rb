@@ -57,8 +57,8 @@ class CompatibilityCalculatorService < ApplicationService
             (details[:service_complementarity] * WEIGHTS[:services])
 
     {
-      score: score.round(4),
-      percentage: (score * 100).round(2),
+      score: score.round(4).to_f,
+      percentage: (score * 100).round(2).to_f,
       details: details,
       recommendation: generate_recommendation(score),
       weights_used: WEIGHTS
@@ -194,6 +194,24 @@ class CompatibilityCalculatorService < ApplicationService
     services2 = @partner2.services.active
 
     return 0.4 if services1.empty? || services2.empty?
+
+    niche_ids1 = @partner1.niches.pluck(:id)
+    niche_ids2 = @partner2.niches.pluck(:id)
+
+    niche_complementarity = NicheComplementarity.where(
+      niche_id: niche_ids1,
+      complementary_niche_id: niche_ids2
+    ).or(
+      NicheComplementarity.where(
+        niche_id: niche_ids2,
+        complementary_niche_id: niche_ids1
+      )
+    )
+
+    if niche_complementarity.exists?
+      max_score = niche_complementarity.maximum(:compatibility_score) || 0.6
+      return [max_score, 0.6].max
+    end
 
     # Получаем ниши услуг
     niche_ids1 = services1.pluck(:niche_id).compact
