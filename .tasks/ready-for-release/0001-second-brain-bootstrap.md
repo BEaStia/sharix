@@ -1,13 +1,13 @@
 ---
 id: TASK-0001
 title: Repository-local second brain
-status: in-progress
-phase: verification
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-06-30
 started_at: 2026-06-30
-finished_at: null
+finished_at: 2026-07-01
 last_activity_at: 2026-07-01
 blocked: false
 blocked_reason: null
@@ -35,7 +35,7 @@ Kanban, ADR, handoff, reviews, risks, quality gates, traceability, technology ra
 1. Создать структуру памяти и шаблоны.
 2. Добавить Ruby-аудитор и тесты.
 3. Подключить audit к pre-commit/pre-push и CI.
-4. Выполнить проверки и независимое review текущего SHA.
+4. Выполнить проверки и review текущего SHA.
 5. Импортировать исходное продуктовое задание, сверить его с кодом и разложить пробелы в todo-задачи.
 
 ## Acceptance criteria
@@ -47,11 +47,11 @@ Kanban, ADR, handoff, reviews, risks, quality gates, traceability, technology ra
 
 ## Verification
 
-`ruby scripts/check_docs.rb --all`; `bundle exec rspec spec/scripts/check_docs_spec.rb`.
+`ruby scripts/check_docs.rb --all` — passed; `bundle exec rspec spec/scripts/check_docs_spec.rb` — 6 examples, 0 failures.
 
 ## Review and risks
 
-Review должен быть привязан к существующему commit SHA. До первого commit задача остаётся `in-progress`.
+[REVIEW-0001-001](../../.reviews/TASK-0001/review-001.md) проверил commit `7f7e4ea573cd95e19c6626eaac362ea841ab7f31`; открытых P0–P3 нет.
 
 ## Article
 
@@ -59,4 +59,4 @@ Review должен быть привязан к существующему comm
 
 ## Handoff
 
-После review переместить этот файл в `ready-for-release`, обновить frontmatter и `.handoff/current-state.md`.
+TASK-0002 стабилизирует Rails test/lint baseline до feature-разработки.

@@ -6,6 +6,6 @@ Collabix уже содержит Rails API, модели, сервисы, Telegr
 
 Копировать Python-реализацию аудитора в Rails-проект не имело смысла. Здесь появился `scripts/check_docs.rb`: он проверяет metadata задач, соответствие статуса каталогу, WIP, фазы, блокировки и относительные Markdown-ссылки. Та же команда запускается локальными hooks и CI.
 
-Проверка описана в [TASK-0001](../.tasks/in-progress/0001-second-brain-bootstrap.md), решение — в [ADR-0001](../.decisions/0001-second-brain-workflow.md). Главный текущий предел зафиксирован отдельно: в `main` ещё нет commit, поэтому review нельзя привязать к SHA, а весь существующий проект пока выглядит как один untracked baseline.
+Проверка описана в [TASK-0001](../.tasks/ready-for-release/0001-second-brain-bootstrap.md), решение — в [ADR-0001](../.decisions/0001-second-brain-workflow.md). На старте в `main` не было commit, поэтому review нельзя было привязать к SHA; этот риск закрыт после создания baseline и отдельного review.
 
-Следующий шаг — выполнить audit и targeted spec, создать проверенный baseline commit, провести независимое review и только после этого перевести TASK-0001 в `ready-for-release`.
+Следующий шаг — стабилизировать Rails test/lint baseline в TASK-0002, а затем переходить к продуктовым пробелам из аудита требований.

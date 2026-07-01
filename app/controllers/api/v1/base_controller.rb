@@ -2,7 +2,8 @@
 
 module Api
   module V1
-    class BaseController < ApplicationController
+    # Shared JSON API controller with bearer-token authentication.
+    class BaseController < ActionController::API
       before_action :authenticate_partner!
 
       private
@@ -10,12 +11,10 @@ module Api
       def authenticate_partner!
         # JWT аутентификация через Devise
         authenticate_with_http_token do |token, _options|
-          begin
-            jwt_payload = JWT.decode(token, Rails.application.credentials.secret_key_base).first
-            @current_partner = Partner.find(jwt_payload['partner_id'])
-          rescue JWT::DecodeError, ActiveRecord::RecordNotFound
-            render_unauthorized
-          end
+          jwt_payload = JWT.decode(token, Rails.application.credentials.secret_key_base).first
+          @current_partner = Partner.find(jwt_payload['partner_id'])
+        rescue JWT::DecodeError, ActiveRecord::RecordNotFound
+          render_unauthorized
         end || render_unauthorized
       end
 
@@ -23,9 +22,7 @@ module Api
         render json: { error: 'Требуется авторизация' }, status: :unauthorized
       end
 
-      def current_partner
-        @current_partner
-      end
+      attr_reader :current_partner
 
       # Пагинация
       def page_params

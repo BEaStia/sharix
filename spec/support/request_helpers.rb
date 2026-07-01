@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Shared response parsing and bearer-token helpers for request specs.
 module RequestHelpers
   def json_response
     JSON.parse(response.body)

@@ -32,7 +32,7 @@ article: ../../.articles/0005-game-rules-conformance.md
 
 ## Dependencies
 
-[TASK-0002](0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md).
+[TASK-0002](../in-progress/0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md).
 
 ## Acceptance criteria
 

@@ -30,6 +30,17 @@ RSpec.describe 'Api::V1::Telegram Webhook' do
   end
 
   describe 'POST /api/v1/telegram/webhook' do
+    it 'passes only the Telegram fields used by the bot service' do
+      allow(TelegramBotService).to receive(:process)
+      telegram_update['unexpected'] = { 'admin' => true }
+
+      post '/api/v1/telegram/webhook', params: telegram_update, as: :json
+
+      expect(TelegramBotService).to have_received(:process).with(
+        hash_including('update_id' => 123_456).and(excluding('unexpected'))
+      )
+    end
+
     it 'returns 200 OK for valid update' do
       post '/api/v1/telegram/webhook', params: telegram_update, as: :json
 

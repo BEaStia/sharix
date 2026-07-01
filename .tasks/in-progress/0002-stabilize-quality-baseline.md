@@ -1,18 +1,18 @@
 ---
 id: TASK-0002
 title: Stabilize Rails test and lint baseline
-status: todo
-phase: implementation
+status: in-progress
+phase: verification
 priority: P0
 owner: project-team
 created_at: 2026-06-30
-started_at: null
+started_at: 2026-07-01
 finished_at: null
-last_activity_at: 2026-06-30
-blocked: false
-blocked_reason: null
-blocked_since: null
-unblock_action: null
+last_activity_at: 2026-07-01
+blocked: true
+blocked_reason: Full RSpec requires PostgreSQL on port 5433; local Docker daemon is not responding
+blocked_since: 2026-07-01
+unblock_action: Start Docker Desktop, run docker compose -f docker-compose.test.yml up -d, then run db:prepare and full RSpec
 article: ../../.articles/0002-stabilize-quality-baseline.md
 ---
 
@@ -31,7 +31,7 @@ article: ../../.articles/0002-stabilize-quality-baseline.md
 
 ## Dependencies
 
-TASK-0001 должен быть reviewed и перемещён в `ready-for-release`.
+[TASK-0001](../ready-for-release/0001-second-brain-bootstrap.md) завершён и reviewed.
 
 ## Small steps
 
@@ -47,7 +47,10 @@ RSpec загружает все specs без boot errors; RuboCop загружа
 
 ## Verification
 
-`bundle exec rspec`; `bin/rubocop`; `bin/brakeman --no-pager`.
+- `bundle exec rspec spec/requests/admin_boot_spec.rb spec/controllers/telegram_controller_params_spec.rb spec/scripts/check_docs_spec.rb` — 11 examples, 0 failures.
+- `bundle exec rubocop` — 135 files, no offenses; historic debt зафиксирован в `.rubocop_todo.yml`.
+- `bundle exec brakeman` — mass-assignment warning исправлен; остаётся weak warning о сроке поддержки Rails 7.2.3.
+- Полный `bundle exec rspec` ожидает PostgreSQL на `127.0.0.1:5433`.
 
 ## Review and risks
 
@@ -59,4 +62,4 @@ RSpec загружает все specs без boot errors; RuboCop загружа
 
 ## Handoff
 
-Обновить фактический quality baseline и выбрать первый feature task.
+После запуска PostgreSQL выполнить `RAILS_ENV=test bin/rails db:prepare`, полный RSpec и container smoke; затем review.

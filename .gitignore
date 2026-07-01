@@ -35,3 +35,4 @@
 
 # Ignore generated test coverage reports.
 /coverage/
+/spec/examples.txt

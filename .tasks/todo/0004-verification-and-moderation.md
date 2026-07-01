@@ -31,7 +31,7 @@ article: ../../.articles/0004-verification-and-moderation.md
 
 ## Dependencies
 
-[TASK-0002](0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md).
+[TASK-0002](../in-progress/0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md).
 До реализации заказчик должен подтвердить границу между самоанкетой, ручной модерацией и внешней проверкой бизнеса.
 
 ## Acceptance criteria

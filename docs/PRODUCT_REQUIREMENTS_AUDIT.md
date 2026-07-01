@@ -43,7 +43,7 @@ LLM в текущей реализации отсутствует. Исходн�
 | Модерация и защита от злоупотреблений | нет | ActiveAdmin управляет данными, но нет report/ban/suspension/audit workflow | Добавить trust-and-safety контур |
 | Подписки и комиссия со сделок | нет | комиссия существует только как параметр ROI; billing/payment/subscription отсутствуют | Определить модель и интегрировать платёжный контур |
 | Тестирование на 200+ пользователях | нет | нет аналитики, experiment tracking и evidence пилота | События, consent, dashboards, план набора и критерии успеха |
-| Production-ready quality baseline | нет | targeted docs tests проходят; полный RSpec и RuboCop не запускаются | Выполнить [`TASK-0002`](../.tasks/todo/0002-stabilize-quality-baseline.md) |
+| Production-ready quality baseline | нет | targeted docs tests проходят; полный RSpec и RuboCop не запускаются | Выполнить [`TASK-0002`](../.tasks/in-progress/0002-stabilize-quality-baseline.md) |
 
 ## Что уже можно считать ядром MVP
 

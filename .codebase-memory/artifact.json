@@ -1,11 +1,11 @@
 {
     "schema_version": 1,
-    "commit": "c8238a09eb8c3a236ce46afacfc042c813d82612",
-    "indexed_at": "2026-06-30T21:06:13Z",
+    "commit": "7f7e4ea573cd95e19c6626eaac362ea841ab7f31",
+    "indexed_at": "2026-07-01T08:16:09Z",
     "project": "Users-igorpavlov-Projects-collab",
-    "nodes": 2101,
-    "edges": 3041,
-    "original_size": 5832704,
-    "compressed_size": 852845,
+    "nodes": 2193,
+    "edges": 3128,
+    "original_size": 5898240,
+    "compressed_size": 867366,
     "compression_level": 3
 }

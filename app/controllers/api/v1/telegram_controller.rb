@@ -3,7 +3,7 @@
 module Api
   module V1
     # Контроллер для Telegram webhook
-    class TelegramController < ApplicationController
+    class TelegramController < BaseController
       skip_before_action :authenticate_partner!, raise: false
 
       # POST /api/v1/telegram/webhook
@@ -18,7 +18,17 @@ module Api
       private
 
       def telegram_params
-        params.permit!.to_h
+        params.permit(
+          :update_id,
+          message: [
+            :message_id, :date, :text,
+            { from: [:id], chat: [:id] }
+          ],
+          callback_query: [
+            :id, :data,
+            { from: [:id], message: [:message_id, { chat: [:id] }] }
+          ]
+        ).to_h
       end
     end
   end
