@@ -63,8 +63,43 @@ class GameSession < ApplicationRecord
     return false if game_participants.count >= max_participants
     return false unless status_waiting?
     return false if partners.exists?(id: partner.id)
+    return false if blocked_partner_ids.include?(partner.id)
 
     game_participants.create!(partner: partner, turn_order: game_participants.count + 1)
+  end
+
+  def kick_participant!(partner)
+    participant = game_participants.find_by(partner: partner)
+    return false unless participant
+
+    was_current_turn = participant.is_current_turn?
+    participant.destroy!
+    normalize_turn_state! if was_current_turn
+    reassign_turn_orders!
+
+    participant
+  end
+
+  def ban_partner!(partner)
+    transaction do
+      self.blocked_partner_ids = (blocked_partner_ids + [partner.id]).uniq
+      save!
+      kick_participant!(partner)
+    end
+
+    true
+  end
+
+  def force_advance!
+    if status_active?
+      advance_turn
+      { status: :turn_advanced, current_participant: current_participant&.partner }
+    elsif status_voting?
+      next_round!
+      { status: :round_advanced, current_participant: current_participant&.partner }
+    else
+      raise ArgumentError, 'Нельзя форсировать переход в этом состоянии'
+    end
   end
 
   def current_participant
@@ -138,5 +173,21 @@ class GameSession < ApplicationRecord
     first_participant = game_participants.find_by(turn_order: 1)
     first_participant&.update!(is_current_turn: true)
     update!(current_turn_started_at: Time.current)
+  end
+
+  def reassign_turn_orders!
+    game_participants.order(:turn_order).each_with_index do |participant, index|
+      participant.update_columns(turn_order: index + 1)
+    end
+  end
+
+  def normalize_turn_state!
+    game_participants.update_all(is_current_turn: false)
+
+    return if game_participants.blank?
+
+    next_participant = game_participants.order(:turn_order).first
+    next_participant.update!(is_current_turn: true)
+    update!(current_turn_started_at: Time.current) if status_active?
   end
 end

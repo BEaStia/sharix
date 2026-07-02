@@ -17,6 +17,7 @@ class GameRoomSnapshot < ApplicationService
       join_code: @game_session.join_code,
       participants_count: @game_session.game_participants.count,
       max_participants: @game_session.max_participants,
+      blocked_partner_ids: @game_session.blocked_partner_ids,
       current_round: @game_session.current_round,
       max_rounds: @game_session.max_rounds,
       started_at: @game_session.started_at,

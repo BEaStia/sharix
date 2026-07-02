@@ -35,6 +35,8 @@ export default function GamesShow({
   const [roomState, setRoomState] = useState(room)
   const [banner, setBanner] = useState(null)
   const [now, setNow] = useState(Date.now())
+  const [socketStatus, setSocketStatus] = useState('connecting')
+  const [moderatorTargetId, setModeratorTargetId] = useState('')
   const [votingCollaborationId, setVotingCollaborationId] = useState(null)
   const joinForm = useForm({
     join: {
@@ -53,6 +55,24 @@ export default function GamesShow({
     agreement_text: ''
   })
   const consumer = useMemo(() => cableConsumer(), [])
+  const isModerator = Boolean(currentPartner?.id && roomState?.moderator?.id === currentPartner.id)
+
+  const refreshRoomState = () => {
+    if (!actions.state_path) return Promise.resolve()
+
+    return fetch(actions.state_path, {
+      headers: {
+        Accept: 'application/json'
+      }
+    })
+      .then((response) => response.json())
+      .then((payload) => {
+        if (payload?.room) {
+          setRoomState(payload.room)
+        }
+      })
+      .catch(() => {})
+  }
 
   useEffect(() => {
     setRoomState(room)
@@ -76,9 +96,20 @@ export default function GamesShow({
     const subscription = consumer.subscriptions.create(
       { channel: 'GameRoomChannel', session_id: roomState.id },
       {
+        connected: () => {
+          setSocketStatus('connected')
+        },
+        disconnected: () => {
+          setSocketStatus('disconnected')
+          refreshRoomState()
+        },
+        rejected: () => {
+          setSocketStatus('rejected')
+        },
         received: (payload) => {
           if (payload?.room) {
             setRoomState(payload.room)
+            setSocketStatus('connected')
           }
 
           if (payload?.message) {
@@ -158,6 +189,25 @@ export default function GamesShow({
     })
   }
 
+  const forceAdvance = () => {
+    if (!actions.force_advance_path) return
+
+    router.post(actions.force_advance_path, {}, { preserveScroll: true })
+  }
+
+  const moderateParticipant = (actionPath) => {
+    if (!actionPath || !moderatorTargetId) return
+
+    router.post(
+      actionPath,
+      { target_partner_id: moderatorTargetId },
+      {
+        preserveScroll: true,
+        onSuccess: () => setModeratorTargetId('')
+      }
+    )
+  }
+
   return (
     <div className={styles.page}>
       <Head title={`Collabix game — ${roomState.name}`} />
@@ -182,6 +232,15 @@ export default function GamesShow({
             {banner.text}
           </div>
         ) : null}
+
+        <div className={styles.statusBar}>
+          <span className={styles.statusPill} data-status={socketStatus}>
+            websocket {socketStatus}
+          </span>
+          <button className={styles.secondaryButton} type="button" onClick={refreshRoomState}>
+            Resync room
+          </button>
+        </div>
 
         <section className={styles.hero}>
           <div>
@@ -538,7 +597,59 @@ export default function GamesShow({
                 <span>My profile</span>
                 <strong>{currentPartner?.company_name || '—'}</strong>
               </div>
+              <div>
+                <span>Blocked</span>
+                <strong>{roomState.blocked_partner_ids?.length || 0}</strong>
+              </div>
             </div>
+
+            {isModerator ? (
+              <div className={styles.moderatorControls}>
+                <div className={styles.sectionHeader}>
+                  <div>
+                    <h2>Moderator controls</h2>
+                    <p>Kick, ban и force advance действуют только для модератора комнаты.</p>
+                  </div>
+                  <span className={styles.pill}>moderator</span>
+                </div>
+
+                <label className={styles.field}>
+                  <span>Participant</span>
+                  <select value={moderatorTargetId} onChange={(event) => setModeratorTargetId(event.target.value)}>
+                    <option value="">Select participant</option>
+                    {(roomState.participants || [])
+                      .filter((participant) => participant.partner?.id !== currentPartner?.id)
+                      .map((participant) => (
+                        <option key={participant.partner.id} value={participant.partner.id}>
+                          {participant.partner.company_name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+
+                <div className={styles.controlRow}>
+                  <button
+                    className={styles.secondaryButton}
+                    type="button"
+                    onClick={() => moderateParticipant(actions.kick_path)}
+                    disabled={!moderatorTargetId}
+                  >
+                    Kick
+                  </button>
+                  <button
+                    className={styles.dangerButton}
+                    type="button"
+                    onClick={() => moderateParticipant(actions.ban_path)}
+                    disabled={!moderatorTargetId}
+                  >
+                    Ban
+                  </button>
+                  <button className={styles.primaryButton} type="button" onClick={forceAdvance}>
+                    Force advance
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </article>
         </section>
 

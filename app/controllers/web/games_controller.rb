@@ -2,8 +2,9 @@
 
 module Web
   class GamesController < BaseController
-    before_action :require_web_partner!, only: %i[create join vote propose_final sign_agreement]
-    before_action :set_game_session, only: %i[show vote propose_final sign_agreement]
+    before_action :require_web_partner!, only: %i[create join vote propose_final sign_agreement kick ban force_advance]
+    before_action :set_game_session, only: %i[show state vote propose_final sign_agreement kick ban force_advance]
+    before_action :require_web_moderator!, only: %i[kick ban force_advance]
 
     def index
       render inertia: {
@@ -16,6 +17,10 @@ module Web
 
     def show
       render inertia: room_payload(@game_session)
+    end
+
+    def state
+      render json: room_payload(@game_session)
     end
 
     def create
@@ -134,6 +139,55 @@ module Web
       end
     end
 
+    def kick
+      partner = Partner.find(params[:target_partner_id])
+
+      if @game_session.kick_participant!(partner)
+        GameRoomBroadcaster.call(
+          @game_session,
+          event: 'participant_kicked',
+          message: "#{partner.company_name} удалён из комнаты",
+          meta: { partner_id: partner.id }
+        )
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Участник удалён'
+      else
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: 'Не удалось удалить участника'
+      end
+    rescue ActiveRecord::RecordNotFound
+      redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: 'Партнёр не найден'
+    end
+
+    def ban
+      partner = Partner.find(params[:target_partner_id])
+
+      if @game_session.ban_partner!(partner)
+        GameRoomBroadcaster.call(
+          @game_session,
+          event: 'participant_banned',
+          message: "#{partner.company_name} заблокирован для этой комнаты",
+          meta: { partner_id: partner.id }
+        )
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Партнёр заблокирован'
+      else
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: 'Не удалось заблокировать партнёра'
+      end
+    rescue ActiveRecord::RecordNotFound
+      redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: 'Партнёр не найден'
+    end
+
+    def force_advance
+      result = @game_session.force_advance!
+      GameRoomBroadcaster.call(
+        @game_session,
+        event: result[:status].to_s,
+        message: result[:status] == :round_advanced ? 'Раунд принудительно завершён' : 'Ход принудительно сдвинут',
+        meta: result
+      )
+      redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Переход выполнен'
+    rescue ArgumentError, ActiveRecord::RecordInvalid => e
+      redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: e.message
+    end
+
     private
 
     def set_game_session
@@ -199,9 +253,13 @@ module Web
         actions: {
           join_path: join_games_path,
           create_path: games_path,
+          state_path: state_game_path(session),
           vote_path: vote_game_path(session),
           propose_final_path: propose_final_game_path(session),
-          sign_agreement_path: sign_agreement_game_path(session)
+          sign_agreement_path: sign_agreement_game_path(session),
+          kick_path: kick_game_path(session),
+          ban_path: ban_game_path(session),
+          force_advance_path: force_advance_game_path(session)
         }
       }
     end

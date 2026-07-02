@@ -24,6 +24,12 @@ module Web
       redirect_to onboarding_path, alert: 'Сначала создайте или выберите профиль компании'
     end
 
+    def require_web_moderator!
+      return if current_web_partner && @game_session&.moderator_id == current_web_partner.id
+
+      redirect_to game_path(@game_session, partner_id: current_web_partner&.id), alert: 'Только модератор может выполнить это действие'
+    end
+
     def current_web_partner_payload
       return nil unless current_web_partner
 
@@ -35,6 +41,10 @@ module Web
         chips_count: current_web_partner.chips_count,
         contact_email: current_web_partner.contact_email
       }
+    end
+
+    def current_web_moderator?
+      current_web_partner && @game_session&.moderator_id == current_web_partner.id
     end
   end
 end

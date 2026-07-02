@@ -101,6 +101,27 @@ RSpec.describe 'Web::Games' do
     end
   end
 
+  describe 'GET /game/:id/state' do
+    let!(:session) do
+      game_session = create(:game_session, moderator: moderator)
+      game_session.add_participant(moderator)
+      game_session.add_participant(joiner)
+      game_session.start_game!
+      game_session
+    end
+
+    it 'returns the latest room snapshot for reconnect' do
+      get "/game/#{session.id}/state", params: { partner_id: moderator.id }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      payload = JSON.parse(response.body)
+      expect(payload['room']['id']).to eq(session.id)
+      expect(payload['room']['current_round']).to eq(1)
+      expect(payload['current_partner']['id']).to eq(moderator.id)
+      expect(payload['actions']['state_path']).to include("/game/#{session.id}/state")
+    end
+  end
+
   describe 'POST /game/:id/vote' do
     let!(:session) do
       game_session = create(:game_session, moderator: moderator)
@@ -218,6 +239,62 @@ RSpec.describe 'Web::Games' do
       expect(collaboration.reload.agreement_signed).to be(true)
       expect(collaboration.agreement_text).to eq('We agree to run the pilot and exchange leads.')
       expect(session.game_participants.find_by(partner: moderator).chips).to be > 0
+    end
+  end
+
+  describe 'POST /game/:id/kick' do
+    let!(:session) do
+      game_session = create(:game_session, moderator: moderator)
+      game_session.add_participant(moderator)
+      game_session.add_participant(joiner)
+      game_session
+    end
+
+    it 'removes a participant from the room' do
+      post "/game/#{session.id}/kick", params: {
+        partner_id: moderator.id,
+        target_partner_id: joiner.id
+      }
+
+      expect(response).to redirect_to("/game/#{session.id}?partner_id=#{moderator.id}")
+      expect(session.reload.partners.exists?(id: joiner.id)).to be(false)
+    end
+  end
+
+  describe 'POST /game/:id/ban' do
+    let!(:session) do
+      game_session = create(:game_session, moderator: moderator)
+      game_session.add_participant(moderator)
+      game_session.add_participant(joiner)
+      game_session
+    end
+
+    it 'blocks a participant from rejoining' do
+      post "/game/#{session.id}/ban", params: {
+        partner_id: moderator.id,
+        target_partner_id: joiner.id
+      }
+
+      expect(response).to redirect_to("/game/#{session.id}?partner_id=#{moderator.id}")
+      expect(session.reload.blocked_partner_ids).to include(joiner.id)
+      expect(session.add_participant(joiner)).to be(false)
+    end
+  end
+
+  describe 'POST /game/:id/force_advance' do
+    let!(:session) do
+      game_session = create(:game_session, moderator: moderator)
+      game_session.add_participant(moderator)
+      game_session.add_participant(joiner)
+      game_session.start_game!
+      game_session
+    end
+
+    it 'moves the active turn forward' do
+      post "/game/#{session.id}/force_advance", params: { partner_id: moderator.id }
+
+      expect(response).to redirect_to("/game/#{session.id}?partner_id=#{moderator.id}")
+      expect(session.reload.status_active? || session.status_voting?).to be(true)
     end
   end
 end

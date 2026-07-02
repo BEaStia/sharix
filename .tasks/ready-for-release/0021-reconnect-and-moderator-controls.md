@@ -1,13 +1,13 @@
 ---
 id: TASK-0021
 title: Build reconnect and moderator controls
-status: todo
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P1
 owner: project-team
 created_at: 2026-07-02
-started_at: null
-finished_at: null
+started_at: 2026-07-02
+finished_at: 2026-07-02
 last_activity_at: 2026-07-02
 blocked: false
 blocked_reason: null

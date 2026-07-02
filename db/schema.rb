@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_02_000001) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_02_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -126,6 +126,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_02_000001) do
     t.boolean "is_final_round", default: false
     t.datetime "final_round_started_at"
     t.datetime "current_turn_started_at"
+    t.jsonb "blocked_partner_ids", default: [], null: false
     t.index ["join_code"], name: "index_game_sessions_on_join_code", unique: true
     t.index ["moderator_id"], name: "index_game_sessions_on_moderator_id"
     t.index ["status"], name: "index_game_sessions_on_status"

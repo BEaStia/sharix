@@ -19,9 +19,13 @@ Rails.application.routes.draw do
     delete 'onboarding', to: 'onboarding#clear'
     resources :games, path: 'game', only: %i[index show create] do
       post :join, on: :collection
+      get :state, on: :member
       post :vote, on: :member
       post :propose_final, on: :member
       post :sign_agreement, on: :member
+      post :kick, on: :member
+      post :ban, on: :member
+      post :force_advance, on: :member
     end
   end
   # ActiveAdmin
