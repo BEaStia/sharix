@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2024_01_31_000019) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_02_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -125,6 +125,7 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000019) do
     t.datetime "updated_at", null: false
     t.boolean "is_final_round", default: false
     t.datetime "final_round_started_at"
+    t.datetime "current_turn_started_at"
     t.index ["join_code"], name: "index_game_sessions_on_join_code", unique: true
     t.index ["moderator_id"], name: "index_game_sessions_on_moderator_id"
     t.index ["status"], name: "index_game_sessions_on_status"
@@ -307,7 +308,7 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000019) do
     t.index ["partner_id"], name: "index_services_on_partner_id"
   end
 
-  add_foreign_key "cards", "niches", column: "niche_id"
+  add_foreign_key "cards", "niches"
   add_foreign_key "collaboration_votes", "collaborations"
   add_foreign_key "collaboration_votes", "game_sessions"
   add_foreign_key "collaboration_votes", "partners", column: "voter_id"
@@ -320,19 +321,19 @@ ActiveRecord::Schema[7.2].define(version: 2024_01_31_000019) do
   add_foreign_key "game_participants", "partners"
   add_foreign_key "game_sessions", "partners", column: "moderator_id"
   add_foreign_key "locations", "locations", column: "parent_id"
+  add_foreign_key "niche_complementarities", "niches"
   add_foreign_key "niche_complementarities", "niches", column: "complementary_niche_id"
-  add_foreign_key "niche_complementarities", "niches", column: "niche_id"
   add_foreign_key "niches", "niches", column: "parent_id"
   add_foreign_key "partner_kpis", "partners"
   add_foreign_key "partner_locations", "locations"
   add_foreign_key "partner_locations", "partners"
-  add_foreign_key "partner_niches", "niches", column: "niche_id"
+  add_foreign_key "partner_niches", "niches"
   add_foreign_key "partner_niches", "partners"
   add_foreign_key "partner_quests", "cards", column: "assigned_card_id"
   add_foreign_key "partner_quests", "partners"
   add_foreign_key "partner_quests", "partners", column: "assigned_partner_id"
   add_foreign_key "partner_quests", "quests"
   add_foreign_key "quests", "niches", column: "target_niche_id"
-  add_foreign_key "services", "niches", column: "niche_id"
+  add_foreign_key "services", "niches"
   add_foreign_key "services", "partners"
 end

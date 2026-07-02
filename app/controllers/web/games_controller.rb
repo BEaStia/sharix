@@ -2,8 +2,8 @@
 
 module Web
   class GamesController < BaseController
-    before_action :require_web_partner!, only: %i[create join]
-    before_action :set_game_session, only: %i[show]
+    before_action :require_web_partner!, only: %i[create join vote propose_final sign_agreement]
+    before_action :set_game_session, only: %i[show vote propose_final sign_agreement]
 
     def index
       render inertia: {
@@ -24,6 +24,7 @@ module Web
 
       if session.save
         session.add_participant(current_web_partner)
+        GameRoomBroadcaster.call(session, event: 'room_created', message: 'Комната создана')
         redirect_to game_path(session, partner_id: current_web_partner.id), notice: 'Комната создана'
       else
         redirect_to games_path, alert: session.errors.full_messages.to_sentence
@@ -41,9 +42,95 @@ module Web
       participant = session.add_participant(current_web_partner)
 
       if participant
+        GameRoomBroadcaster.call(session, event: 'participant_joined', message: "#{current_web_partner.company_name} присоединился к комнате")
         redirect_to game_path(session, partner_id: current_web_partner.id), notice: 'Вы присоединились к комнате'
       else
         redirect_to games_path, alert: 'Не удалось присоединиться к комнате'
+      end
+    end
+
+    def vote
+      engine = GameEngineService.new(@game_session, current_web_partner)
+
+      begin
+        result = engine.vote!(collaboration_id: params[:collaboration_id])
+
+        GameRoomBroadcaster.call(
+          @game_session,
+          event: 'vote_cast',
+          message: "#{current_web_partner.company_name} проголосовал",
+          meta: {
+            collaboration_id: params[:collaboration_id],
+            vote_id: result[:vote].id
+          }
+        )
+
+        if result[:round_transition]
+          transition_event = result[:round_transition][:status] == :final_round ? 'final_round_started' : 'round_completed'
+          GameRoomBroadcaster.call(
+            @game_session,
+            event: transition_event,
+            message: result[:round_transition][:message] || 'Раунд завершён',
+            meta: result[:round_transition]
+          )
+        end
+
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Голос учтён'
+      rescue GameEngineService::GameError => e
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: e.message
+      end
+    end
+
+    def propose_final
+      engine = GameEngineService.new(@game_session, current_web_partner)
+
+      begin
+        result = engine.propose_final_collaboration!(
+          target_partner_id: params[:target_partner_id],
+          title: params[:title],
+          description: params[:description],
+          hypotheses: params[:hypotheses] || []
+        )
+
+        GameRoomBroadcaster.call(
+          @game_session,
+          event: 'final_collaboration_proposed',
+          message: 'Финальная коллаборация предложена',
+          meta: {
+            collaboration_id: result[:collaboration].id,
+            target_partner_id: params[:target_partner_id],
+            estimated_roi: result[:collaboration].estimated_roi
+          }
+        )
+
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Финальная коллаборация предложена'
+      rescue GameEngineService::GameError => e
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: e.message
+      end
+    end
+
+    def sign_agreement
+      engine = GameEngineService.new(@game_session, current_web_partner)
+
+      begin
+        result = engine.sign_agreement!(
+          collaboration_id: params[:collaboration_id],
+          agreement_text: params[:agreement_text]
+        )
+
+        GameRoomBroadcaster.call(
+          @game_session,
+          event: 'agreement_signed',
+          message: 'Договоренность подписана',
+          meta: {
+            collaboration_id: result[:collaboration].id,
+            bonus_chips: result[:bonus_chips]
+          }
+        )
+
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Договоренность подписана'
+      rescue GameEngineService::GameError => e
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: e.message
       end
     end
 
@@ -104,28 +191,17 @@ module Web
     end
 
     def room_payload(session)
-      engine = GameEngineService.new(session, current_web_partner)
-      state = engine.call
-
       {
-        room: {
-          **session_summary(session),
-          state: state[:session].merge(
-            started_at: session.started_at,
-            finished_at: session.finished_at
-          ),
-          participants: state[:participants],
-          current_turn: state[:current_turn],
-          leaderboard: state[:leaderboard],
-          special_cells: state[:special_cells],
-          round_collaborations: session.round_collaborations.map { |collaboration| collaboration_payload(collaboration) }
-        },
+        room: GameRoomSnapshot.call(session),
         current_partner: current_web_partner_payload,
         can_join: session.status_waiting? && current_web_partner.present? && !session.partners.exists?(id: current_web_partner.id),
         can_start: session.moderator_id == current_web_partner&.id && session.game_participants.count >= 2,
         actions: {
           join_path: join_games_path,
-          create_path: games_path
+          create_path: games_path,
+          vote_path: vote_game_path(session),
+          propose_final_path: propose_final_game_path(session),
+          sign_agreement_path: sign_agreement_game_path(session)
         }
       }
     end

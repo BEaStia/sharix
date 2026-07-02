@@ -30,23 +30,29 @@ class GameSession < ApplicationRecord
     event :start_game do
       transitions from: :waiting, to: :active, guard: :enough_participants?
       after do
-        update!(started_at: Time.current, current_round: 1)
+        update!(started_at: Time.current, current_round: 1, current_turn_started_at: Time.current)
         assign_turn_orders
       end
     end
 
     event :start_voting do
       transitions from: :active, to: :voting
+      after do
+        update!(current_turn_started_at: nil)
+      end
     end
 
     event :next_round do
       transitions from: :voting, to: :active, guard: :can_continue?
-      after { increment!(:current_round) }
+      after do
+        increment!(:current_round)
+        activate_first_participant!
+      end
     end
 
     event :finish_game do
       transitions from: %i[active voting], to: :finished
-      after { update!(finished_at: Time.current) }
+      after { update!(finished_at: Time.current, current_turn_started_at: nil) }
     end
   end
 
@@ -79,6 +85,7 @@ class GameSession < ApplicationRecord
       start_voting!
     else
       next_participant.update!(is_current_turn: true)
+      update!(current_turn_started_at: Time.current)
     end
   end
 
@@ -123,5 +130,13 @@ class GameSession < ApplicationRecord
     game_participants.shuffle.each_with_index do |participant, index|
       participant.update!(turn_order: index + 1, is_current_turn: index.zero?)
     end
+  end
+
+  def activate_first_participant!
+    game_participants.update_all(is_current_turn: false)
+
+    first_participant = game_participants.find_by(turn_order: 1)
+    first_participant&.update!(is_current_turn: true)
+    update!(current_turn_started_at: Time.current)
   end
 end

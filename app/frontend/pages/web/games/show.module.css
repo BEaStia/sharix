@@ -21,7 +21,9 @@
 .nav a,
 .primaryLink,
 .secondaryButton,
-.secondaryLink {
+.secondaryLink,
+.primaryButton,
+.voteButton {
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 
@@ -42,13 +44,17 @@
 .nav a:hover,
 .primaryLink:hover,
 .secondaryButton:hover,
-.secondaryLink:hover {
+.secondaryLink:hover,
+.primaryButton:hover,
+.voteButton:hover {
   color: var(--text);
 }
 
 .primaryLink,
 .secondaryButton,
-.secondaryLink {
+.secondaryLink,
+.primaryButton,
+.voteButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -57,7 +63,9 @@
   border-radius: 999px;
 }
 
-.primaryLink {
+.primaryLink,
+.primaryButton,
+.voteButton {
   background: var(--accent);
   color: #06140f;
   font-weight: 700;
@@ -72,6 +80,15 @@
 .main {
   display: grid;
   gap: 22px;
+}
+
+.banner {
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(111, 240, 182, 0.28);
+  background: rgba(111, 240, 182, 0.12);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .hero,
@@ -116,7 +133,8 @@
 .listRow span,
 .collaborationCard p,
 .emptyState,
-.note {
+.note,
+.field span {
   color: var(--text-muted);
 }
 
@@ -137,7 +155,8 @@
 .metaCard div,
 .participantRow,
 .listRow,
-.stateGrid div {
+.stateGrid div,
+.field {
   padding: 14px 16px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
@@ -146,7 +165,10 @@
 .metaCard strong,
 .stateGrid strong,
 .participantRow strong,
-.listRow strong {
+.listRow strong,
+.field input,
+.field textarea,
+.field select {
   display: block;
   margin-top: 8px;
 }
@@ -166,7 +188,9 @@
 
 .participantList,
 .list,
-.collaborationGrid {
+.collaborationGrid,
+.signedList,
+.formStack {
   display: grid;
   gap: 10px;
   margin-top: 18px;
@@ -191,7 +215,30 @@
 .highlight {
   padding: 16px;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(111, 240, 182, 0.12), rgba(90, 214, 255, 0.12)), rgba(255, 255, 255, 0.04);
+  background: linear-gradient(135deg, rgba(111, 240, 182, 0.12), rgba(90, 214, 255, 0.12)),
+    rgba(255, 255, 255, 0.04);
+}
+
+.timerRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.timerRow span {
+  color: var(--text-muted);
+}
+
+.timerExpired {
+  color: #ffb6b6;
+}
+
+.expiredNote {
+  margin: 12px 0 0;
+  color: #ffb6b6;
 }
 
 .actionStack {
@@ -207,15 +254,32 @@
   margin-top: 18px;
 }
 
-.collaborationCard {
+.collaborationCard,
+.agreementCard {
   padding: 16px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
 }
 
-.collaborationCard p {
+.collaborationCard p,
+.agreementCard p {
   margin: 12px 0 0;
   line-height: 1.55;
+}
+
+.collaborationTopRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.collaborationTopRow span {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(111, 240, 182, 0.14);
+  color: var(--accent);
 }
 
 .collabMeta {
@@ -237,10 +301,71 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
+.pill {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(111, 240, 182, 0.12);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.formStack {
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field span {
+  font-size: 0.86rem;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  outline: none;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: rgba(111, 240, 182, 0.45);
+  box-shadow: 0 0 0 3px rgba(111, 240, 182, 0.12);
+}
+
+.inlineGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.voteButton {
+  width: 100%;
+  margin-top: 14px;
+  border: none;
+}
+
+.signedList {
+  margin-top: 16px;
+}
+
 @media (max-width: 1080px) {
   .hero,
   .grid,
-  .stateGrid {
+  .stateGrid,
+  .inlineGrid {
     grid-template-columns: 1fr;
   }
 }
@@ -262,7 +387,8 @@
 
   .participantRow,
   .listRow,
-  .sectionHeader {
+  .sectionHeader,
+  .collaborationTopRow {
     flex-direction: column;
     align-items: start;
   }

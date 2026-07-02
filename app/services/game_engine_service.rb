@@ -162,9 +162,9 @@ class GameEngineService < ApplicationService
     )
 
     # Проверяем, все ли проголосовали
-    check_voting_complete
+    round_transition = check_voting_complete
 
-    { vote: vote }
+    { vote: vote, round_transition: round_transition }
   end
 
   # Переход к следующему раунду
@@ -210,6 +210,7 @@ class GameEngineService < ApplicationService
       initiator: @current_partner,
       target: target,
       game_session: @game_session,
+      round: @game_session.current_round,
       title: title,
       description: description,
       hypotheses: hypotheses,
@@ -255,10 +256,12 @@ class GameEngineService < ApplicationService
 
     participant = @game_session.current_participant
     raise GameError, 'Не ваш ход' unless participant&.partner_id == @current_partner&.id
+    validate_turn_time!(participant)
   end
 
   def validate_participant!(participant)
     raise GameError, 'Не ваш ход' unless participant&.partner_id == @current_partner&.id
+    validate_turn_time!(participant)
   end
 
   def validate_can_vote!
@@ -386,7 +389,9 @@ class GameEngineService < ApplicationService
     total_participants = @game_session.game_participants.count
     votes_in_round = @game_session.votes.for_round(@game_session.current_round).count
 
-    next_round! if votes_in_round >= total_participants
+    return nil if votes_in_round < total_participants
+
+    next_round!
   end
 
   def determine_game_winner
@@ -418,7 +423,8 @@ class GameEngineService < ApplicationService
       current_round: @game_session.current_round,
       max_rounds: @game_session.max_rounds,
       join_code: @game_session.join_code,
-      is_final_round: @game_session.is_final_round?
+      is_final_round: @game_session.is_final_round?,
+      current_turn_started_at: @game_session.current_turn_started_at
     }
   end
 
@@ -443,12 +449,22 @@ class GameEngineService < ApplicationService
     participant = @game_session.current_participant
     return nil unless participant
 
+    time_limit_seconds = turn_time_limit_seconds(participant)
+    turn_started_at = @game_session.current_turn_started_at || @game_session.started_at || Time.current
+    turn_ends_at = turn_started_at + time_limit_seconds
+    seconds_left = [(turn_ends_at - Time.current).ceil, 0].max
+
     {
       partner_id: participant.partner_id,
       company_name: participant.partner.company_name,
       position: participant.position,
       level: participant.current_level,
-      has_extra_turn: participant.has_extra_turn?
+      has_extra_turn: participant.has_extra_turn?,
+      turn_started_at: turn_started_at,
+      time_limit_seconds: time_limit_seconds,
+      turn_ends_at: turn_ends_at,
+      seconds_left: seconds_left,
+      expired: seconds_left.zero?
     }
   end
 
@@ -462,5 +478,27 @@ class GameEngineService < ApplicationService
         level: p.current_level
       }
     end
+  end
+
+  def turn_time_limit_seconds(participant)
+    special_event = SPECIAL_CELLS[participant.position]
+
+    case special_event
+    when :challenge
+      TIME_LIMITS[:challenge]
+    when :team_collab
+      TIME_LIMITS[:team_collab]
+    else
+      TIME_LIMITS[:default]
+    end
+  end
+
+  def validate_turn_time!(participant)
+    return unless @game_session.current_turn_started_at
+
+    turn_ends_at = @game_session.current_turn_started_at + turn_time_limit_seconds(participant)
+    return if Time.current <= turn_ends_at
+
+    raise GameError, 'Время хода истекло'
   end
 end

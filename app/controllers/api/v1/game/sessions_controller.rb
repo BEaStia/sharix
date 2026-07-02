@@ -41,6 +41,7 @@ module Api
           if session.save
             # Модератор автоматически становится участником
             session.add_participant(current_partner)
+            GameRoomBroadcaster.call(session, event: 'room_created', message: 'Комната создана')
 
             render json: { data: session_json(session) }, status: :created
           else
@@ -58,6 +59,7 @@ module Api
           participant = @session.add_participant(current_partner)
 
           if participant
+            GameRoomBroadcaster.call(@session, event: 'participant_joined', message: "#{current_partner.company_name} присоединился к комнате")
             render json: {
               data: session_json(@session),
               participant: participant_json(participant)
@@ -73,6 +75,7 @@ module Api
 
           if @session.may_start_game?
             @session.start_game!
+            GameRoomBroadcaster.call(@session, event: 'game_started', message: 'Игра началась!')
             render json: { data: session_json(@session), message: 'Игра началась!' }
           else
             render json: { error: 'Невозможно начать игру (минимум 2 участника)' }, status: :unprocessable_entity
@@ -85,6 +88,7 @@ module Api
 
           begin
             result = engine.roll_dice!
+            GameRoomBroadcaster.call(@session, event: 'turn_rolled', message: 'Ход обновлён')
             render json: { data: result }
           rescue GameEngineService::GameError => e
             render json: { error: e.message }, status: :unprocessable_entity
@@ -101,6 +105,7 @@ module Api
               description: params[:description],
               hypotheses: params[:hypotheses] || []
             )
+            GameRoomBroadcaster.call(@session, event: 'collaboration_submitted', message: 'Коллаборация добавлена')
 
             render json: {
               data: collaboration_json(result[:collaboration]),
@@ -117,7 +122,33 @@ module Api
 
           begin
             result = engine.vote!(collaboration_id: params[:collaboration_id])
-            render json: { data: { vote: result[:vote].id }, message: 'Голос учтен' }
+            GameRoomBroadcaster.call(
+              @session,
+              event: 'vote_cast',
+              message: 'Голос учтён',
+              meta: {
+                collaboration_id: params[:collaboration_id],
+                vote_id: result[:vote].id
+              }
+            )
+
+            if result[:round_transition]
+              transition_event = result[:round_transition][:status] == :final_round ? 'final_round_started' : 'round_completed'
+              GameRoomBroadcaster.call(
+                @session,
+                event: transition_event,
+                message: result[:round_transition][:message] || 'Раунд завершён',
+                meta: result[:round_transition]
+              )
+            end
+
+            render json: {
+              data: {
+                vote: result[:vote].id,
+                round_transition: result[:round_transition]
+              },
+              message: 'Голос учтен'
+            }
           rescue GameEngineService::GameError => e
             render json: { error: e.message }, status: :unprocessable_entity
           end
@@ -145,6 +176,7 @@ module Api
 
           begin
             result = engine.swap_card!(target_participant_id: params[:target_participant_id])
+            GameRoomBroadcaster.call(@session, event: 'card_swapped', message: 'Карточка обменена')
             render json: { data: result }
           rescue GameEngineService::GameError => e
             render json: { error: e.message }, status: :unprocessable_entity
@@ -162,6 +194,7 @@ module Api
               description: params[:description],
               hypotheses: params[:hypotheses] || []
             )
+            GameRoomBroadcaster.call(@session, event: 'final_collaboration_proposed', message: 'Финальная коллаборация предложена')
 
             render json: {
               data: collaboration_json(result[:collaboration]),
@@ -181,6 +214,7 @@ module Api
               collaboration_id: params[:collaboration_id],
               agreement_text: params[:agreement_text]
             )
+            GameRoomBroadcaster.call(@session, event: 'agreement_signed', message: 'Договоренность подписана')
 
             render json: {
               data: agreement_json(result[:collaboration]),
@@ -218,7 +252,9 @@ module Api
             max_rounds: session.max_rounds,
             participants_count: session.game_participants.count,
             max_participants: session.max_participants,
-            moderator: partner_summary(session.moderator)
+            moderator: partner_summary(session.moderator),
+            started_at: session.started_at,
+            finished_at: session.finished_at
           }
 
           return base unless detailed
@@ -227,7 +263,8 @@ module Api
             participants: session.game_participants.by_turn_order.map { |p| participant_json(p) },
             current_turn: participant_json(session.current_participant),
             started_at: session.started_at,
-            finished_at: session.finished_at
+            finished_at: session.finished_at,
+            current_turn_started_at: session.current_turn_started_at
           )
         end
 

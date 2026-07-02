@@ -1,20 +1,166 @@
-import { Head, Link, useForm } from '@inertiajs/react'
+import { Head, Link, router, useForm } from '@inertiajs/react'
+import { createConsumer } from '@rails/actioncable'
+import { useEffect, useMemo, useState } from 'react'
 
 import styles from './show.module.css'
 
-export default function GamesShow({ room = null, current_partner: currentPartner = null, can_join: canJoin = false, can_start: canStart = false, actions = {} }) {
+function formatCountdown(totalSeconds) {
+  const safeSeconds = Math.max(0, totalSeconds)
+  const minutes = Math.floor(safeSeconds / 60)
+  const seconds = safeSeconds % 60
+
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+function cableConsumer() {
+  if (typeof window === 'undefined') return null
+
+  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
+  return createConsumer(`${protocol}://${window.location.host}/cable`)
+}
+
+function updateArrayField(values, index, nextValue) {
+  const next = [...values]
+  next[index] = nextValue
+  return next
+}
+
+export default function GamesShow({
+  room = null,
+  current_partner: currentPartner = null,
+  can_join: canJoin = false,
+  can_start: canStart = false,
+  actions = {}
+}) {
+  const [roomState, setRoomState] = useState(room)
+  const [banner, setBanner] = useState(null)
+  const [now, setNow] = useState(Date.now())
+  const [votingCollaborationId, setVotingCollaborationId] = useState(null)
   const joinForm = useForm({
     join: {
       join_code: room?.join_code || ''
     },
     partner_id: currentPartner?.id
   })
+  const finalForm = useForm({
+    target_partner_id: '',
+    title: '',
+    description: '',
+    hypotheses: ['', '', '']
+  })
+  const agreementForm = useForm({
+    collaboration_id: '',
+    agreement_text: ''
+  })
+  const consumer = useMemo(() => cableConsumer(), [])
 
-  if (!room) return null
+  useEffect(() => {
+    setRoomState(room)
+  }, [room])
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timerId)
+  }, [])
+
+  useEffect(() => {
+    if (!banner) return undefined
+
+    const timeoutId = window.setTimeout(() => setBanner(null), 4000)
+    return () => window.clearTimeout(timeoutId)
+  }, [banner])
+
+  useEffect(() => {
+    if (!consumer || !roomState?.id) return undefined
+
+    const subscription = consumer.subscriptions.create(
+      { channel: 'GameRoomChannel', session_id: roomState.id },
+      {
+        received: (payload) => {
+          if (payload?.room) {
+            setRoomState(payload.room)
+          }
+
+          if (payload?.message) {
+            const meta = payload.meta || {}
+            const suffix = meta?.round_winner
+              ? ` Победитель раунда: ${meta.round_winner.title} (${meta.round_winner.initiator}).`
+              : ''
+
+            setBanner({
+              event: payload.event || 'room_updated',
+              text: `${payload.message}${suffix}`
+            })
+          }
+        }
+      }
+    )
+
+    return () => subscription.unsubscribe()
+  }, [consumer, roomState?.id])
+
+  const currentTurn = roomState?.current_turn
+  const isVoting = roomState?.status === 'voting'
+  const isFinalRound = roomState?.phase === 'final' || roomState?.state?.is_final_round
+  const roundCollaborations = roomState?.round_collaborations || []
+  const signedAgreements = roomState?.signed_agreements || []
+  const participantOptions = useMemo(() => {
+    const participants = roomState?.participants || []
+    return participants.filter((participant) => participant.partner?.id !== currentPartner?.id)
+  }, [currentPartner?.id, roomState?.participants])
+  const signableCollaborations = useMemo(() => {
+    const currentPartnerId = currentPartner?.id
+
+    return roundCollaborations.filter((collaboration) => {
+      const initiatorId = collaboration.initiator?.id
+      const targetId = collaboration.target?.id
+      return initiatorId === currentPartnerId || targetId === currentPartnerId
+    })
+  }, [currentPartner?.id, roundCollaborations])
+  const secondsLeft = useMemo(() => {
+    if (!currentTurn?.turn_ends_at) return null
+
+    return Math.max(0, Math.ceil((new Date(currentTurn.turn_ends_at).getTime() - now) / 1000))
+  }, [currentTurn?.turn_ends_at, now])
+  const turnExpired = Boolean(currentTurn && secondsLeft === 0)
+
+  if (!roomState) return null
+
+  const submitVote = (collaborationId) => {
+    if (!actions.vote_path) return
+
+    setVotingCollaborationId(collaborationId)
+    router.post(
+      actions.vote_path,
+      { collaboration_id: collaborationId },
+      {
+        preserveScroll: true,
+        onFinish: () => setVotingCollaborationId(null)
+      }
+    )
+  }
+
+  const submitFinalOffer = () => {
+    if (!actions.propose_final_path) return
+
+    finalForm.post(actions.propose_final_path, {
+      preserveScroll: true,
+      onSuccess: () => finalForm.reset('target_partner_id', 'title', 'description', 'hypotheses')
+    })
+  }
+
+  const submitAgreement = () => {
+    if (!actions.sign_agreement_path) return
+
+    agreementForm.post(actions.sign_agreement_path, {
+      preserveScroll: true,
+      onSuccess: () => agreementForm.reset('collaboration_id', 'agreement_text')
+    })
+  }
 
   return (
     <div className={styles.page}>
-      <Head title={`Collabix game — ${room.name}`} />
+      <Head title={`Collabix game — ${roomState.name}`} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/game">
@@ -31,32 +177,40 @@ export default function GamesShow({ room = null, current_partner: currentPartner
       </header>
 
       <main className={styles.main}>
+        {banner ? (
+          <div className={styles.banner} data-event={banner.event}>
+            {banner.text}
+          </div>
+        ) : null}
+
         <section className={styles.hero}>
           <div>
             <p className={styles.kicker}>Game room</p>
-            <h1>{room.name}</h1>
+            <h1>{roomState.name}</h1>
             <p className={styles.heroText}>
-              Live room state is already backed by server state. This shell is the place where websocket updates will
-              later paint turn changes, timers and voting.
+              Это live-экран комнаты: голосование, финальный раунд и подпись договорённостей идут через backend и
+              обновляются без ручного refresh.
             </p>
           </div>
 
           <aside className={styles.metaCard}>
             <div>
               <span>Join code</span>
-              <strong>{room.join_code}</strong>
+              <strong>{roomState.join_code}</strong>
             </div>
             <div>
               <span>Status</span>
-              <strong>{room.status}</strong>
+              <strong>{roomState.status}</strong>
+            </div>
+            <div>
+              <span>Phase</span>
+              <strong>{roomState.phase || roomState.status}</strong>
             </div>
             <div>
               <span>Round</span>
-              <strong>{room.current_round}/{room.max_rounds}</strong>
-            </div>
-            <div>
-              <span>Participants</span>
-              <strong>{room.participants_count}/{room.max_participants}</strong>
+              <strong>
+                {roomState.current_round}/{roomState.max_rounds}
+              </strong>
             </div>
           </aside>
         </section>
@@ -66,12 +220,12 @@ export default function GamesShow({ room = null, current_partner: currentPartner
             <div className={styles.sectionHeader}>
               <div>
                 <h2>Participants</h2>
-                <p>Комната и очерёдность участников приходят с backend.</p>
+                <p>Команда комнаты, порядок ходов и фишки подтягиваются с сервера.</p>
               </div>
             </div>
 
             <div className={styles.participantList}>
-              {room.participants?.map((participant) => (
+              {roomState.participants?.map((participant) => (
                 <div className={styles.participantRow} key={participant.id}>
                   <div>
                     <strong>{participant.partner.company_name}</strong>
@@ -89,33 +243,55 @@ export default function GamesShow({ room = null, current_partner: currentPartner
             <div className={styles.sectionHeader}>
               <div>
                 <h2>Current turn</h2>
-                <p>Серверная state machine, готовая к websocket delivery.</p>
+                <p>Таймер и переходы раунда уже живут в backend state machine.</p>
               </div>
             </div>
 
-            {room.current_turn ? (
+            {currentTurn ? (
               <div className={styles.highlight}>
-                <strong>{room.current_turn.company_name}</strong>
+                <strong>{currentTurn.company_name}</strong>
                 <p>
-                  position {room.current_turn.position} · level {room.current_turn.level}
+                  position {currentTurn.position} · level {currentTurn.level}
                 </p>
+                <div className={styles.timerRow}>
+                  <span>Time left</span>
+                  <strong className={turnExpired ? styles.timerExpired : ''}>
+                    {secondsLeft === null ? '—' : formatCountdown(secondsLeft)}
+                  </strong>
+                </div>
+                <div className={styles.timerRow}>
+                  <span>Turn start</span>
+                  <strong>
+                    {currentTurn.turn_started_at ? new Date(currentTurn.turn_started_at).toLocaleTimeString('ru-RU') : '—'}
+                  </strong>
+                </div>
+                {turnExpired ? (
+                  <p className={styles.expiredNote}>
+                    Время хода истекло. Следующее действие должно прийти после серверного перехода.
+                  </p>
+                ) : null}
               </div>
             ) : (
               <div className={styles.highlight}>
                 <strong>Нет активного хода</strong>
-                <p>Комната ещё ждёт старта или пока не назначен current turn.</p>
+                <p>Комната уже в voting / final phase либо ждёт старта.</p>
               </div>
             )}
 
             <div className={styles.actionStack}>
               {canJoin ? (
-                <button className={styles.secondaryButton} type="button" onClick={() => joinForm.post(actions.join_path || '/game/join', { preserveScroll: true })} disabled={joinForm.processing}>
-                  Join room
+                <button
+                  className={styles.secondaryButton}
+                  type="button"
+                  onClick={() => joinForm.post(actions.join_path || '/game/join', { preserveScroll: true })}
+                  disabled={joinForm.processing}
+                >
+                  {joinForm.processing ? 'Joining…' : 'Join room'}
                 </button>
               ) : null}
               {canStart ? (
                 <div className={styles.note}>
-                  Модератор может начать игру через существующий API; этот экран уже готов к подключению live action.
+                  Модератор уже может стартовать игру. Здесь оставлен только live room shell и кнопка подключения.
                 </div>
               ) : null}
               <Link className={styles.secondaryLink} href="/game">
@@ -125,23 +301,203 @@ export default function GamesShow({ room = null, current_partner: currentPartner
           </article>
         </section>
 
+        {isVoting ? (
+          <section className={styles.card}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2>Voting round</h2>
+                <p>Один голос на раунд. После последнего голоса сервер сам двигает круг дальше.</p>
+              </div>
+              <span className={styles.pill}>live voting</span>
+            </div>
+
+            <div className={styles.collaborationGrid}>
+              {roundCollaborations.length > 0 ? (
+                roundCollaborations.map((collaboration) => (
+                  <article className={styles.collaborationCard} key={collaboration.id}>
+                    <div className={styles.collaborationTopRow}>
+                      <h3>{collaboration.title}</h3>
+                      <span>{collaboration.votes_count} votes</span>
+                    </div>
+                    <p>{collaboration.description}</p>
+                    <div className={styles.collabMeta}>
+                      <span>{collaboration.initiator?.company_name}</span>
+                      <span>{collaboration.target?.company_name || 'No target yet'}</span>
+                      <span>ROI {collaboration.estimated_roi || '—'}</span>
+                    </div>
+                    <button
+                      className={styles.voteButton}
+                      type="button"
+                      disabled={votingCollaborationId !== null}
+                      onClick={() => submitVote(collaboration.id)}
+                    >
+                      {votingCollaborationId === collaboration.id ? 'Voting…' : 'Vote this idea'}
+                    </button>
+                  </article>
+                ))
+              ) : (
+                <div className={styles.emptyState}>Пока нет коллабораций текущего раунда.</div>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {isFinalRound ? (
+          <section className={styles.grid}>
+            <article className={styles.card}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <h2>Final collaboration offer</h2>
+                  <p>Здесь игрок фиксирует финальную договорённость с конкретным партнёром.</p>
+                </div>
+                <span className={styles.pill}>final round</span>
+              </div>
+
+              <div className={styles.formStack}>
+                <label className={styles.field}>
+                  <span>Partner</span>
+                  <select
+                    value={finalForm.data.target_partner_id}
+                    onChange={(event) => finalForm.setData('target_partner_id', event.target.value)}
+                  >
+                    <option value="">Select a partner</option>
+                    {participantOptions.map((participant) => (
+                      <option key={participant.partner.id} value={participant.partner.id}>
+                        {participant.partner.company_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span>Offer title</span>
+                  <input
+                    type="text"
+                    value={finalForm.data.title}
+                    onChange={(event) => finalForm.setData('title', event.target.value)}
+                    placeholder="Например: кросс-промо запуск на 2 недели"
+                  />
+                </label>
+
+                <label className={styles.field}>
+                  <span>Description</span>
+                  <textarea
+                    rows={4}
+                    value={finalForm.data.description}
+                    onChange={(event) => finalForm.setData('description', event.target.value)}
+                    placeholder="Кратко опиши формат, каналы и ожидаемый эффект"
+                  />
+                </label>
+
+                <div className={styles.inlineGrid}>
+                  {finalForm.data.hypotheses.map((hypothesis, index) => (
+                    <label className={styles.field} key={`hypothesis-${index}`}>
+                      <span>Hypothesis {index + 1}</span>
+                      <input
+                        type="text"
+                        value={hypothesis}
+                        onChange={(event) =>
+                          finalForm.setData('hypotheses', updateArrayField(finalForm.data.hypotheses, index, event.target.value))
+                        }
+                        placeholder={`Синергия ${index + 1}`}
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <button
+                  className={styles.primaryButton}
+                  type="button"
+                  onClick={submitFinalOffer}
+                  disabled={finalForm.processing || !finalForm.data.target_partner_id || !finalForm.data.title}
+                >
+                  {finalForm.processing ? 'Submitting…' : 'Propose final collaboration'}
+                </button>
+              </div>
+            </article>
+
+            <article className={styles.card}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <h2>Sign agreement</h2>
+                  <p>Подписание работает только для коллабораций, где вы действительно участвуете.</p>
+                </div>
+              </div>
+
+              <div className={styles.formStack}>
+                <label className={styles.field}>
+                  <span>Collaboration</span>
+                  <select
+                    value={agreementForm.data.collaboration_id}
+                    onChange={(event) => agreementForm.setData('collaboration_id', event.target.value)}
+                  >
+                    <option value="">Select a collaboration</option>
+                    {signableCollaborations.map((collaboration) => (
+                      <option key={collaboration.id} value={collaboration.id}>
+                        {collaboration.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span>Agreement text</span>
+                  <textarea
+                    rows={5}
+                    value={agreementForm.data.agreement_text}
+                    onChange={(event) => agreementForm.setData('agreement_text', event.target.value)}
+                    placeholder="Что именно стороны фиксируют и на каких условиях"
+                  />
+                </label>
+
+                <button
+                  className={styles.primaryButton}
+                  type="button"
+                  onClick={submitAgreement}
+                  disabled={agreementForm.processing || !agreementForm.data.collaboration_id || !agreementForm.data.agreement_text}
+                >
+                  {agreementForm.processing ? 'Signing…' : 'Sign agreement'}
+                </button>
+              </div>
+
+              {signedAgreements.length > 0 ? (
+                <div className={styles.signedList}>
+                  {signedAgreements.map((agreement) => (
+                    <article className={styles.agreementCard} key={agreement.id}>
+                      <strong>{agreement.title}</strong>
+                      <p>{agreement.agreement_text}</p>
+                      <div className={styles.collabMeta}>
+                        <span>{agreement.initiator?.company_name}</span>
+                        <span>{agreement.target?.company_name}</span>
+                        <span>{agreement.estimated_roi || 'ROI —'}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </article>
+          </section>
+        ) : null}
+
         <section className={styles.grid}>
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
                 <h2>Leaderboard</h2>
-                <p>Пока это серверный snapshot; позже сюда придут realtime updates.</p>
+                <p>Фишки и позиции обновляются после каждого ходового события.</p>
               </div>
             </div>
 
             <div className={styles.list}>
-              {room.leaderboard?.length > 0 ? room.leaderboard.map((entry, index) => (
-                <div className={styles.listRow} key={`${entry.partner_id}-${index}`}>
-                  <span>#{index + 1}</span>
-                  <strong>{entry.company_name}</strong>
-                  <span>{entry.chips} chips</span>
-                </div>
-              )) : (
+              {roomState.leaderboard?.length > 0 ? (
+                roomState.leaderboard.map((entry, index) => (
+                  <div className={styles.listRow} key={`${entry.partner_id}-${index}`}>
+                    <span>#{index + 1}</span>
+                    <strong>{entry.company_name}</strong>
+                    <span>{entry.chips} chips</span>
+                  </div>
+                ))
+              ) : (
                 <div className={styles.emptyState}>Нет данных leaderboard.</div>
               )}
             </div>
@@ -151,26 +507,36 @@ export default function GamesShow({ room = null, current_partner: currentPartner
             <div className={styles.sectionHeader}>
               <div>
                 <h2>Room state</h2>
-                <p>Минимальный набор полей, который нужен для reconnect и будущих websocket updates.</p>
+                <p>Полезно для reconnect и диагностики server-side state machine.</p>
               </div>
             </div>
 
             <div className={styles.stateGrid}>
               <div>
                 <span>Session id</span>
-                <strong>{room.id}</strong>
+                <strong>{roomState.id}</strong>
               </div>
               <div>
                 <span>Started</span>
-                <strong>{room.state?.started_at || '—'}</strong>
+                <strong>{roomState.state?.started_at || '—'}</strong>
               </div>
               <div>
                 <span>Finished</span>
-                <strong>{room.state?.finished_at || '—'}</strong>
+                <strong>{roomState.state?.finished_at || '—'}</strong>
+              </div>
+              <div>
+                <span>Turn ends</span>
+                <strong>
+                  {currentTurn?.turn_ends_at ? new Date(currentTurn.turn_ends_at).toLocaleTimeString('ru-RU') : '—'}
+                </strong>
               </div>
               <div>
                 <span>Special cells</span>
-                <strong>{room.special_cells?.length || 0}</strong>
+                <strong>{roomState.special_cells?.length || 0}</strong>
+              </div>
+              <div>
+                <span>My profile</span>
+                <strong>{currentPartner?.company_name || '—'}</strong>
               </div>
             </div>
           </article>
@@ -180,22 +546,27 @@ export default function GamesShow({ room = null, current_partner: currentPartner
           <div className={styles.sectionHeader}>
             <div>
               <h2>Round collaborations</h2>
-              <p>Сейчас показываем snapshot текущего круга; websocket слой позже будет пушить changes.</p>
+              <p>Snapshot текущего круга. После голосования список обновляется через ActionCable.</p>
             </div>
           </div>
 
           <div className={styles.collaborationGrid}>
-            {room.round_collaborations?.length > 0 ? room.round_collaborations.map((collaboration) => (
-              <article className={styles.collaborationCard} key={collaboration.id}>
-                <h3>{collaboration.title}</h3>
-                <p>{collaboration.description}</p>
-                <div className={styles.collabMeta}>
-                  <span>{collaboration.initiator?.company_name}</span>
-                  <span>{collaboration.target?.company_name}</span>
-                  <span>{collaboration.votes_count} votes</span>
-                </div>
-              </article>
-            )) : (
+            {roundCollaborations.length > 0 ? (
+              roundCollaborations.map((collaboration) => (
+                <article className={styles.collaborationCard} key={collaboration.id}>
+                  <div className={styles.collaborationTopRow}>
+                    <h3>{collaboration.title}</h3>
+                    <span>{collaboration.votes_count} votes</span>
+                  </div>
+                  <p>{collaboration.description}</p>
+                  <div className={styles.collabMeta}>
+                    <span>{collaboration.initiator?.company_name}</span>
+                    <span>{collaboration.target?.company_name || 'No target yet'}</span>
+                    <span>ROI {collaboration.estimated_roi || '—'}</span>
+                  </div>
+                </article>
+              ))
+            ) : (
               <div className={styles.emptyState}>Пока нет коллабораций текущего раунда.</div>
             )}
           </div>
