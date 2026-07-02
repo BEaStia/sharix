@@ -36,6 +36,7 @@ gem "ransack", "~> 4.1"     # Search
 
 # Telegram Bot
 gem "telegram-bot-ruby", "~> 1.0"
+gem "inertia_rails"
 
 # Windows timezone data
 gem "tzinfo-data", platforms: %i[windows jruby]
@@ -62,3 +63,5 @@ group :test do
   gem "database_cleaner-active_record", "~> 2.1"
   gem "simplecov", "~> 0.22", require: false
 end
+
+gem "vite_rails", "~> 3.11"

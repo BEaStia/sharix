@@ -1,6 +1,6 @@
 ---
 id: TASK-0007
-title: Build user-facing web MVP
+title: Build user-facing web MVP with Inertia
 status: todo
 phase: implementation
 priority: P0
@@ -20,23 +20,30 @@ article: ../../.articles/0007-web-mvp.md
 
 ## Goal
 
-Сделать существующий Rails API доступным целевым пользователям без Swagger и ActiveAdmin.
+Сделать существующий Rails backend доступным целевым пользователям через web-слой на Inertia.js, не ломая API, Telegram и ActiveAdmin.
 
 ## Scope
 
+- Inertia app shell и общий layout.
 - Onboarding/login и профиль бизнеса.
 - Каталог, фильтры, карточка партнёра и услуги.
 - Совместимость, ROI и объяснение результата.
 - Квесты и минимальный интерфейс игры.
 - Responsive UX и обработка ошибок API.
+- Сохранение API-first контрактов для Telegram и интеграций.
 
 ## Dependencies
 
 [TASK-0003](0003-complete-partner-discovery.md), [TASK-0005](0005-game-rules-conformance.md), архитектурное решение из [TASK-0012](0012-resolve-no-code-architecture.md).
 
+Подзадачи:
+- [TASK-0014](../in-progress/0014-inertia-web-foundation.md)
+- [TASK-0015](0015-web-discovery-pages.md)
+- [TASK-0016](0016-web-onboarding-and-calculator.md)
+
 ## Acceptance criteria
 
-Пользователь проходит ключевой путь регистрации, поиска, расчёта и начала взаимодействия без административных инструментов.
+Пользователь проходит ключевой путь регистрации, поиска, расчёта и начала взаимодействия через web-интерфейс без административных инструментов.
 
 ## Verification
 
