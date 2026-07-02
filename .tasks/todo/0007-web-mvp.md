@@ -60,3 +60,4 @@ Component/e2e tests, responsive QA, accessibility smoke, API contract checks.
 ## Handoff
 
 Передать измеримые продуктовые события TASK-0010.
+Передать игровую комнату и realtime shell TASK-0017.
