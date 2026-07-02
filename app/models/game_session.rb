@@ -56,6 +56,7 @@ class GameSession < ApplicationRecord
   def add_participant(partner)
     return false if game_participants.count >= max_participants
     return false unless status_waiting?
+    return false if partners.exists?(id: partner.id)
 
     game_participants.create!(partner: partner, turn_order: game_participants.count + 1)
   end

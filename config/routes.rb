@@ -16,6 +16,9 @@ Rails.application.routes.draw do
     post 'onboarding/draft', to: 'onboarding#save_draft'
     post 'onboarding/submit', to: 'onboarding#submit'
     delete 'onboarding', to: 'onboarding#clear'
+    resources :games, path: 'game', only: %i[index show create] do
+      post :join, on: :collection
+    end
   end
   # ActiveAdmin
   devise_for :admin_users, ActiveAdmin::Devise.config

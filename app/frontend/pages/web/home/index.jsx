@@ -18,7 +18,7 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
           <a href="/onboarding">Onboarding</a>
           <a href="/partners">Каталог</a>
           <a href="#catalog">Лендинг</a>
-          <a href="#game">Игра</a>
+          <a href="/game">Игра</a>
           <a href="/calculator">Калькулятор</a>
           <a href="#telegram">Telegram</a>
         </nav>

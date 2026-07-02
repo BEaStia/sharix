@@ -31,6 +31,7 @@ export default function CalculatorIndex({
           <Link href="/">Главная</Link>
           <Link href="/onboarding">Onboarding</Link>
           <Link href="/partners">Каталог</Link>
+          <Link href="/game">Игра</Link>
           <a href="#calculator">Калькулятор</a>
         </nav>
         <Link className={styles.primaryLink} href="/#telegram">
