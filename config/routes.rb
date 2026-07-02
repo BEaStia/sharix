@@ -9,6 +9,10 @@ Rails.application.routes.draw do
     get "(*path)", to: redirect { |params, req| "#{req.protocol}localhost:#{req.port}/#{params[:path]}" }
   end
   root 'web/home#index'
+  scope module: :web do
+    resources :partners, only: %i[index show]
+    get 'calculator', to: 'calculator#index'
+  end
   # ActiveAdmin
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)

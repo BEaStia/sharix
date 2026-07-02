@@ -1,14 +1,14 @@
 ---
 id: TASK-0015
 title: Build discovery catalog pages
-status: todo
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-07-01
-started_at: null
-finished_at: null
-last_activity_at: 2026-07-01
+started_at: 2026-07-02
+finished_at: 2026-07-02
+last_activity_at: 2026-07-02
 blocked: false
 blocked_reason: null
 blocked_since: null
@@ -31,7 +31,7 @@ article: ../../.articles/0015-web-discovery-pages.md
 
 ## Dependencies
 
-[TASK-0014](../in-progress/0014-inertia-web-foundation.md), [TASK-0003](0003-complete-partner-discovery.md).
+[TASK-0014](../ready-for-release/0014-inertia-web-foundation.md), [TASK-0003](0003-complete-partner-discovery.md).
 
 ## Acceptance criteria
 

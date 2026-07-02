@@ -1,14 +1,14 @@
 ---
 id: TASK-0007
 title: Build user-facing web MVP with Inertia
-status: todo
+status: in-progress
 phase: implementation
 priority: P0
 owner: project-team
 created_at: 2026-07-01
-started_at: null
+started_at: 2026-07-02
 finished_at: null
-last_activity_at: 2026-07-01
+last_activity_at: 2026-07-02
 blocked: false
 blocked_reason: null
 blocked_since: null
@@ -37,9 +37,9 @@ article: ../../.articles/0007-web-mvp.md
 [TASK-0003](0003-complete-partner-discovery.md), [TASK-0005](0005-game-rules-conformance.md), архитектурное решение из [TASK-0012](0012-resolve-no-code-architecture.md).
 
 Подзадачи:
-- [TASK-0014](../in-progress/0014-inertia-web-foundation.md)
-- [TASK-0015](0015-web-discovery-pages.md)
-- [TASK-0016](0016-web-onboarding-and-calculator.md)
+- [TASK-0014](../ready-for-release/0014-inertia-web-foundation.md)
+- [TASK-0015](../ready-for-release/0015-web-discovery-pages.md)
+- [TASK-0016](../in-progress/0016-web-onboarding-and-calculator.md)
 
 ## Acceptance criteria
 

@@ -15,9 +15,10 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
       <header className={styles.header}>
         <div className={styles.brand}>Collabix</div>
         <nav className={styles.nav}>
-          <a href="#catalog">Каталог</a>
+          <a href="/partners">Каталог</a>
+          <a href="#catalog">Лендинг</a>
           <a href="#game">Игра</a>
-          <a href="#calculator">Калькулятор</a>
+          <a href="/calculator">Калькулятор</a>
           <a href="#telegram">Telegram</a>
         </nav>
         <a className={styles.loginButton} href="#telegram">
@@ -34,11 +35,11 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
               Поиск работает по нишам, географии, бюджету, KPI и услугам.
             </p>
             <div className={styles.ctaRow}>
-              <a className={styles.primaryCta} href="#catalog">
+              <a className={styles.primaryCta} href="/partners">
                 Открыть каталог
               </a>
-              <a className={styles.secondaryCta} href="#game">
-                Посмотреть игру
+              <a className={styles.secondaryCta} href="/calculator">
+                Открыть калькулятор
               </a>
             </div>
 

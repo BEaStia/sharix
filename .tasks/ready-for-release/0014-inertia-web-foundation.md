@@ -1,14 +1,14 @@
 ---
 id: TASK-0014
 title: Add Inertia web foundation and shell
-status: in-progress
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-07-01
 started_at: 2026-07-01
-finished_at: null
-last_activity_at: 2026-07-01
+finished_at: 2026-07-02
+last_activity_at: 2026-07-02
 blocked: false
 blocked_reason: null
 blocked_since: null
