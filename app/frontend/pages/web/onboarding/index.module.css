@@ -1,0 +1,289 @@
+.page {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.header,
+.main {
+  width: min(var(--container), calc(100vw - 48px));
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 0 24px;
+}
+
+.brand,
+.primaryLink,
+.nav a,
+.secondaryLink,
+.resetButton,
+.primaryButton,
+.secondaryButton {
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-muted);
+}
+
+.nav a:hover,
+.primaryLink:hover,
+.secondaryLink:hover,
+.resetButton:hover,
+.primaryButton:hover,
+.secondaryButton:hover {
+  color: var(--text);
+}
+
+.primaryLink,
+.primaryButton,
+.secondaryButton,
+.secondaryLink,
+.resetButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+
+.primaryLink,
+.primaryButton {
+  background: var(--accent);
+  color: #06140f;
+  font-weight: 700;
+}
+
+.secondaryButton,
+.secondaryLink,
+.resetButton {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.main {
+  display: grid;
+  gap: 22px;
+}
+
+.hero,
+.card {
+  padding: 22px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.hero h1,
+.card h2,
+.sectionHeader h2 {
+  margin: 0;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 4vw, 4.5rem);
+}
+
+.heroText,
+.sectionHeader p,
+.statusCard strong,
+.emptyState p,
+.profileBox p,
+.savedService span,
+.profileRows span {
+  color: var(--text-muted);
+}
+
+.heroText {
+  max-width: 62ch;
+  margin: 18px 0 0;
+  line-height: 1.6;
+}
+
+.statusCard {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(248, 244, 235, 0.94), rgba(240, 238, 229, 0.9));
+  color: var(--text-strong);
+}
+
+.statusPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.statusPills span,
+.profileRows div,
+.savedService {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.inlineActions,
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.formGrid label {
+  display: grid;
+  gap: 8px;
+}
+
+.formGrid input,
+.formGrid select,
+.formGrid textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(12, 18, 30, 0.6);
+  color: var(--text);
+}
+
+.formGrid textarea {
+  min-height: 100px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.profileBox {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.profileRows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profileRows div {
+  display: grid;
+  gap: 6px;
+}
+
+.profileRows strong {
+  display: block;
+}
+
+.savedServices {
+  display: grid;
+  gap: 10px;
+}
+
+.savedService {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.emptyState {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.footerActions {
+  margin-top: 18px;
+}
+
+@media (max-width: 1080px) {
+  .hero,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 18px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .nav {
+    order: 3;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+
+  .formGrid,
+  .profileRows {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionHeader {
+    flex-direction: column;
+    align-items: start;
+  }
+}

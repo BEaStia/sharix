@@ -52,6 +52,7 @@ export default function PartnersIndex({
         </Link>
         <nav className={styles.nav}>
           <Link href="/">Главная</Link>
+          <Link href="/onboarding">Onboarding</Link>
           <a href="#filters">Фильтры</a>
           <a href="#results">Результаты</a>
         </nav>

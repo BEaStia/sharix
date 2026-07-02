@@ -29,6 +29,7 @@ export default function CalculatorIndex({
         </Link>
         <nav className={styles.nav}>
           <Link href="/">Главная</Link>
+          <Link href="/onboarding">Onboarding</Link>
           <Link href="/partners">Каталог</Link>
           <a href="#calculator">Калькулятор</a>
         </nav>

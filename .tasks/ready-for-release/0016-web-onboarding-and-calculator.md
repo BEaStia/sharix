@@ -1,13 +1,13 @@
 ---
 id: TASK-0016
 title: Build onboarding and calculator pages
-status: in-progress
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-07-01
 started_at: 2026-07-02
-finished_at: null
+finished_at: 2026-07-02
 last_activity_at: 2026-07-02
 blocked: false
 blocked_reason: null

@@ -12,6 +12,10 @@ Rails.application.routes.draw do
   scope module: :web do
     resources :partners, only: %i[index show]
     get 'calculator', to: 'calculator#index'
+    get 'onboarding', to: 'onboarding#index'
+    post 'onboarding/draft', to: 'onboarding#save_draft'
+    post 'onboarding/submit', to: 'onboarding#submit'
+    delete 'onboarding', to: 'onboarding#clear'
   end
   # ActiveAdmin
   devise_for :admin_users, ActiveAdmin::Devise.config

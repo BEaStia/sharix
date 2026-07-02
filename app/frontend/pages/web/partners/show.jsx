@@ -26,6 +26,7 @@ export default function PartnerShow({
         </Link>
         <nav className={styles.nav}>
           <Link href="/">Главная</Link>
+          <Link href="/onboarding">Onboarding</Link>
           <Link href="/partners">Каталог</Link>
           <Link href="/#calculator">Калькулятор</Link>
         </nav>

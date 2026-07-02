@@ -39,7 +39,7 @@ article: ../../.articles/0007-web-mvp.md
 Подзадачи:
 - [TASK-0014](../ready-for-release/0014-inertia-web-foundation.md)
 - [TASK-0015](../ready-for-release/0015-web-discovery-pages.md)
-- [TASK-0016](../in-progress/0016-web-onboarding-and-calculator.md)
+- [TASK-0016](../ready-for-release/0016-web-onboarding-and-calculator.md)
 
 ## Acceptance criteria
 

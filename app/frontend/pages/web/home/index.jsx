@@ -15,6 +15,7 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
       <header className={styles.header}>
         <div className={styles.brand}>Collabix</div>
         <nav className={styles.nav}>
+          <a href="/onboarding">Onboarding</a>
           <a href="/partners">Каталог</a>
           <a href="#catalog">Лендинг</a>
           <a href="#game">Игра</a>
@@ -38,8 +39,8 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
               <a className={styles.primaryCta} href="/partners">
                 Открыть каталог
               </a>
-              <a className={styles.secondaryCta} href="/calculator">
-                Открыть калькулятор
+              <a className={styles.secondaryCta} href="/onboarding">
+                Начать onboarding
               </a>
             </div>
 
