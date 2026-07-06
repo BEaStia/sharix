@@ -28,4 +28,4 @@ Collabix нужен вариативный текст для квестов и �
 
 ## Links
 
-[TASK-0011](../.tasks/in-progress/0011-llm-assisted-ideation.md), [RISK-0002](../.risks/0002-llm-quality-cost-and-data.md), [LLM policy](../docs/LLM_IDEATION.md).
+[TASK-0011](../.tasks/ready-for-release/0011-llm-assisted-ideation.md), [RISK-0002](../.risks/0002-llm-quality-cost-and-data.md), [LLM policy](../docs/LLM_IDEATION.md).

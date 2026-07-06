@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-06
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: [TASK-0011 Add optional LLM-assisted ideation](../.tasks/in-progress/0011-llm-assisted-ideation.md); phase `verification`; WIP = 1.
+- Active task: none; WIP = 0.
 
 ## Completed
 
@@ -14,10 +14,11 @@
 - Подтверждённые пробелы разложены в TASK-0003–TASK-0012; WIP не превышен.
 - TASK-0001 reviewed на commit `7f7e4ea573cd95e19c6626eaac362ea841ab7f31` и переведён в `ready-for-release`.
 - TASK-0002 reviewed на commit `6741a146ca0d431257d99ee82601a0a76ddb00dc` и переведён в `ready-for-release`.
+- TASK-0011 reviewed на commit `2d348bcec68a5d6f52a41dcfd6749d60be549d80` и переведён в `ready-for-release`.
 
 ## In progress
 
-- TASK-0011: opt-in consent, provider adapter, schema validation, token/timeout limits, room endpoint, observability, offline eval и ADR-0002 реализованы.
+- Активной задачи нет. TASK-0011 завершена; browser QA consent checkbox передан в TASK-0007.
 
 ## Verification
 
@@ -43,4 +44,4 @@
 
 ## Exact next action
 
-Создать task-scoped commit TASK-0011, провести review SHA и повторить browser QA после восстановления browser runtime.
+Выбрать следующую задачу с WIP = 1; незакоммиченные web/game/localization изменения сначала сгруппировать по существующему task scope.

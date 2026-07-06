@@ -8,7 +8,7 @@ owner: project-team
 created_at: 2026-07-01
 started_at: 2026-07-02
 finished_at: null
-last_activity_at: 2026-07-02
+last_activity_at: 2026-07-06
 blocked: false
 blocked_reason: null
 blocked_since: null
@@ -47,7 +47,7 @@ article: ../../.articles/0007-web-mvp.md
 
 ## Verification
 
-Component/e2e tests, responsive QA, accessibility smoke, API contract checks.
+Component/e2e tests, responsive QA, accessibility smoke, API contract checks. Отдельно проверить opt-in checkbox TASK-0011 на desktop/mobile после восстановления browser runtime.
 
 ## Review and risks
 

@@ -24,4 +24,4 @@ review_at: 2026-08-15
 
 ## Links
 
-[ADR-0002](../.decisions/0002-optional-llm-ideation-boundary.md), [TASK-0011](../.tasks/in-progress/0011-llm-assisted-ideation.md).
+[ADR-0002](../.decisions/0002-optional-llm-ideation-boundary.md), [TASK-0011](../.tasks/ready-for-release/0011-llm-assisted-ideation.md).

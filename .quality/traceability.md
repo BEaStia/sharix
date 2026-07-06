@@ -12,6 +12,6 @@
 | Чат, советы и обратная связь | Product brief 1, 6 | TASK-0008 | auth/request/job specs | pending | pending | `.articles/0008-chat-and-feedback.md` |
 | Подписки и комиссия | Product brief 9 | TASK-0009 | provider sandbox + reconciliation | pending | pending | `.articles/0009-monetization.md` |
 | Пилот на 200+ пользователях | Product brief 9 | TASK-0010 | event contracts + pilot report | pending | pending | `.articles/0010-product-analytics-pilot.md` |
-| Вариативная AI-поддержка идей | Product brief 10, optional | TASK-0011 | fallback/schema/consent specs + offline eval | ADR-0002 | pending | `.articles/0011-llm-assisted-ideation.md` |
+| Вариативная AI-поддержка идей | Product brief 10, optional | TASK-0011 | fallback/schema/consent specs + offline eval | ADR-0002 | REVIEW-0011-001 | `.articles/0011-llm-assisted-ideation.md` |
 | Решение no-code против Rails | Product brief 10 | TASK-0012 | architecture review + ADR | pending | pending | `.articles/0012-resolve-no-code-architecture.md` |
 | Поддерживаемая Rails release line | Brakeman EOLRails | TASK-0013 | RSpec + Brakeman + smoke | pending | pending | `.articles/0013-upgrade-rails-support-line.md` |
