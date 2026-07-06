@@ -125,49 +125,61 @@ class QuestGeneratorService < ApplicationService
   end
 
   def build_assignment_details(partner_quest, quest_type)
+    assistant = llm_ideation(partner_quest, quest_type)
     base = {
       type: quest_type,
       time_limit_minutes: partner_quest.quest.time_limit_minutes,
       reward_chips: partner_quest.quest.reward_chips,
-      expires_at: partner_quest.expires_at
+      expires_at: partner_quest.expires_at,
+      llm_assisted: assistant.present?
     }
 
     case quest_type
     when :collaboration
       base.merge(
         card: card_details(partner_quest.assigned_card),
-        instructions: partner_quest.quest.instructions ||
+        instructions: [partner_quest.quest.instructions,
+                       assistant[:collaboration_hint]].compact_blank.join("\n\n").presence ||
           'Придумайте коллаборацию с партнером из карточки. ' \
           'После выполнения вы получите контакты реальных партнеров из этой ниши.',
         reward_type: 'contacts',
-        reward_description: 'Контакты до 3 реальных партнеров из ниши карточки'
+        reward_description: 'Контакты до 3 реальных партнеров из ниши карточки',
+        moderator_hints: assistant[:moderator_hints]
       )
     when :networking
       base.merge(
         partner: partner_details(partner_quest.assigned_partner),
-        instructions: partner_quest.quest.instructions ||
+        instructions: [partner_quest.quest.instructions,
+                       assistant[:collaboration_hint]].compact_blank.join("\n\n").presence ||
           'Напишите этому партнеру и обсудите возможную коллаборацию. ' \
           'Награда начисляется после подтверждения контакта.',
         reward_type: 'chips',
         reward_description: "#{partner_quest.quest.reward_chips} фишек",
-        conversation_starters: generate_conversation_starters(partner_quest)
+        conversation_starters: assistant[:conversation_starters].presence || generate_conversation_starters(partner_quest),
+        moderator_hints: assistant[:moderator_hints]
       )
     when :unconventional
       base.merge(
         card: card_details(partner_quest.assigned_card),
-        instructions: partner_quest.quest.instructions ||
+        instructions: [partner_quest.quest.instructions,
+                       assistant[:collaboration_hint]].compact_blank.join("\n\n").presence ||
           'Придумайте коллаборацию с компанией из совершенно другой сферы. ' \
           'Опишите 3 гипотезы синергии. Награда увеличена за креативность!',
         reward_type: 'contacts',
         reward_description: 'Контакты до 3 реальных партнеров + бонусные фишки за креативность',
         hypotheses_required: 3,
-        hypotheses_template: [
-          { title: 'Совместный продукт', hint: 'Какой продукт/услугу вы могли бы создать вместе?' },
-          { title: 'Обмен аудиторией', hint: 'Как привлечь клиентов друг друга?' },
-          { title: 'Совместный контент', hint: 'Какой контент создать вместе для продвижения?' }
-        ]
+        hypotheses_template: assistant[:hypotheses_template].presence || default_hypotheses_template,
+        moderator_hints: assistant[:moderator_hints]
       )
     end
+  end
+
+  def default_hypotheses_template
+    [
+      { title: 'Совместный продукт', hint: 'Какой продукт/услугу вы могли бы создать вместе?' },
+      { title: 'Обмен аудиторией', hint: 'Как привлечь клиентов друг друга?' },
+      { title: 'Совместный контент', hint: 'Какой контент создать вместе для продвижения?' }
+    ]
   end
 
   def card_details(card)
@@ -216,5 +228,15 @@ class QuestGeneratorService < ApplicationService
     end
 
     starters
+  end
+
+  def llm_ideation(partner_quest, quest_type)
+    LlmIdeationService.call(
+      @partner,
+      quest_type: quest_type,
+      quest: partner_quest.quest,
+      card: partner_quest.assigned_card,
+      target_partner: partner_quest.assigned_partner
+    )
   end
 end

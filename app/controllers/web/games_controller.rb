@@ -2,8 +2,8 @@
 
 module Web
   class GamesController < BaseController
-    before_action :require_web_partner!, only: %i[create join vote propose_final sign_agreement kick ban force_advance]
-    before_action :set_game_session, only: %i[show state vote propose_final sign_agreement kick ban force_advance]
+    before_action :require_web_partner!, only: %i[create join assistant_hint vote propose_final sign_agreement kick ban force_advance]
+    before_action :set_game_session, only: %i[show state assistant_hint vote propose_final sign_agreement kick ban force_advance]
     before_action :require_web_moderator!, only: %i[kick ban force_advance]
 
     def index
@@ -21,6 +21,20 @@ module Web
 
     def state
       render json: room_payload(@game_session)
+    end
+
+    def assistant_hint
+      participant = @game_session.game_participants.find_by(partner: current_web_partner)
+      return render json: { error: 'Вы не участвуете в этой комнате' }, status: :forbidden unless participant
+
+      card = Card.find_by(id: participant.drawn_card_ids.last)
+      assistant = LlmIdeationService.call(current_web_partner, quest_type: :game_room, card: card)
+
+      render json: {
+        llm_assisted: assistant.present?,
+        hint: assistant[:collaboration_hint].presence || deterministic_room_hint(card),
+        moderator_hints: assistant[:moderator_hints] || []
+      }
     end
 
     def create
@@ -214,7 +228,7 @@ module Web
     def room_options
       {
         max_rounds: [5, 8, 10],
-        max_participants: [4, 6, 8]
+        max_participants: [2, 4, 6]
       }
     end
 
@@ -254,6 +268,7 @@ module Web
           join_path: join_games_path,
           create_path: games_path,
           state_path: state_game_path(session),
+          assistant_hint_path: assistant_hint_game_path(session),
           vote_path: vote_game_path(session),
           propose_final_path: propose_final_game_path(session),
           sign_agreement_path: sign_agreement_game_path(session),
@@ -295,6 +310,13 @@ module Web
         votes_count: collaboration.votes_count,
         estimated_roi: collaboration.estimated_roi
       }
+    end
+
+    def deterministic_room_hint(card)
+      own_niche = current_web_partner.primary_niche&.name || 'вашу нишу'
+      target = card&.name || 'бизнес из карточки'
+
+      "Соедините #{own_niche} и #{target}: выберите общую аудиторию, короткий пилот и измеримую метрику."
     end
   end
 end

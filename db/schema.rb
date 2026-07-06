@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_02_000002) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_06_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -261,6 +261,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_02_000002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "completed_quests_count", default: 0, null: false
+    t.datetime "llm_consent_at"
     t.index ["active"], name: "index_partners_on_active"
     t.index ["completed_quests_count"], name: "index_partners_on_completed_quests_count"
     t.index ["contact_email"], name: "index_partners_on_contact_email", unique: true

@@ -1,0 +1,35 @@
+.footer {
+  width: min(var(--container), calc(100vw - 48px));
+  margin: 0 auto;
+  padding: 18px 0 32px;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.inner strong {
+  color: var(--text);
+  font-size: 0.98rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.inner p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 0 0;
+  }
+}

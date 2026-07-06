@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-06
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: none; WIP = 0.
+- Active task: [TASK-0011 Add optional LLM-assisted ideation](../.tasks/in-progress/0011-llm-assisted-ideation.md); phase `verification`; WIP = 1.
 
 ## Completed
 
@@ -17,7 +17,7 @@
 
 ## In progress
 
-- Активной задачи нет. Следующая задача должна быть явно перемещена из `todo` с сохранением WIP = 1.
+- TASK-0011: opt-in consent, provider adapter, schema validation, token/timeout limits, room endpoint, observability, offline eval и ADR-0002 реализованы.
 
 ## Verification
 
@@ -38,7 +38,9 @@
 
 - Brakeman сообщает weak EOLRails warning для Rails 7.2.3; исправление изолировано в TASK-0013.
 - В рабочем дереве остаются незакоммиченные web/game/localization/LLM изменения других задач; перед следующим commit их нужно разделить по task scope.
+- In-app browser QA заблокирован ошибкой sandbox configuration; Vite build и request specs прошли.
+- Обнаружено и исправлено: `.env` DATABASE_URL ранее переопределял test database; теперь `TEST_DATABASE_URL` явно изолирует `collab_test` и защищён regression spec.
 
 ## Exact next action
 
-Выбрать одну следующую задачу; для текущих LLM-изменений естественный кандидат — TASK-0011. Lint/warning cleanup зафиксирован в TASK-0022.
+Создать task-scoped commit TASK-0011, провести review SHA и повторить browser QA после восстановления browser runtime.

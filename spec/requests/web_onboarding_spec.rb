@@ -29,7 +29,8 @@ RSpec.describe 'Web::Onboarding' do
         service_name: 'Co-marketing launch',
         service_price_from: '50000',
         service_price_to: '90000',
-        service_duration_days: '14'
+        service_duration_days: '14',
+        llm_assistance_enabled: '1'
       }
     }
   end
@@ -73,6 +74,19 @@ RSpec.describe 'Web::Onboarding' do
       expect(inertia.props['status']['state']).to eq('saved')
       expect(inertia.props['profile']['company_name']).to eq('Drafted Studio')
       expect(inertia.props['profile']['services']).not_to be_empty
+      expect(inertia.props['profile']['llm_assistance_enabled']).to be(true)
+      expect(Partner.find_by!(contact_email: 'drafted@example.com').llm_consent_at).to be_present
+    end
+
+    it 'revokes LLM consent when the opt-in is cleared' do
+      post '/onboarding/submit', params: draft_params
+      partner = Partner.find_by!(contact_email: 'drafted@example.com')
+
+      post '/onboarding/submit', params: {
+        onboarding: draft_params.fetch(:onboarding).merge(llm_assistance_enabled: '0')
+      }
+
+      expect(partner.reload.llm_consent_at).to be_nil
     end
   end
 

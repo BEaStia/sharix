@@ -4,8 +4,8 @@ module Web
   class OnboardingController < InertiaController
     def index
       saved_draft = session[:onboarding_draft].presence
-      draft = saved_draft || default_draft
       partner = onboarding_partner
+      draft = saved_draft || default_draft.merge(llm_assistance_enabled: partner&.llm_consent_at.present?)
 
       render inertia: {
         draft: draft,
@@ -63,6 +63,7 @@ module Web
         sync_primary_associations(partner)
         sync_kpi(partner)
         sync_service(partner)
+        sync_llm_consent(partner)
 
         partner
       end
@@ -121,6 +122,7 @@ module Web
         level: partner.level,
         partner_type: partner.partner_type,
         verified: partner.verified?,
+        llm_assistance_enabled: partner.llm_consent_at.present?,
         kpi: kpi_payload(partner.current_kpi),
         services: partner.services.active.map do |service|
           {
@@ -148,7 +150,7 @@ module Web
         {
           state: 'empty',
           title: 'Новый профиль',
-          text: 'Начните с базовых данных компании и минимального набора KPI.'
+          text: 'Заполните базовые данные компании и минимальный набор KPI, чтобы продолжить.'
         }
       end
     end
@@ -184,7 +186,8 @@ module Web
         service_name: '',
         service_price_from: '',
         service_price_to: '',
-        service_duration_days: ''
+        service_duration_days: '',
+        llm_assistance_enabled: false
       }
     end
 
@@ -196,7 +199,8 @@ module Web
           :collaboration_budget, :niche_id, :location_id,
           :level, :partner_type,
           :average_check, :nps_score, :deal_cycle_days, :monthly_clients, :conversion_rate,
-          :service_name, :service_price_from, :service_price_to, :service_duration_days
+          :service_name, :service_price_from, :service_price_to, :service_duration_days,
+          :llm_assistance_enabled
         ).to_h.symbolize_keys
       )
     end
@@ -243,6 +247,12 @@ module Web
 
     def generated_password
       @generated_password ||= SecureRandom.hex(12)
+    end
+
+    def sync_llm_consent(partner)
+      enabled = ActiveModel::Type::Boolean.new.cast(sanitized_draft_params[:llm_assistance_enabled])
+      consent_at = enabled ? (partner.llm_consent_at || Time.current) : nil
+      partner.update!(llm_consent_at: consent_at)
     end
 
     def kpi_payload(kpi)

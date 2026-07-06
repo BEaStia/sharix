@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     resources :games, path: 'game', only: %i[index show create] do
       post :join, on: :collection
       get :state, on: :member
+      post :assistant_hint, on: :member
       post :vote, on: :member
       post :propose_final, on: :member
       post :sign_agreement, on: :member
