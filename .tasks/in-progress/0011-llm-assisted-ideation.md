@@ -40,8 +40,8 @@ article: ../../.articles/0011-llm-assisted-ideation.md
 
 ## Verification
 
-- `RAILS_ENV=test bundle exec rspec` — 160 examples, 0 failures; test DB isolation проверяется отдельным regression spec.
-- `bundle exec rubocop --cache false` — 169 files, no offenses.
+- `RAILS_ENV=test bundle exec rspec` — 161 examples, 0 failures; test DB isolation и дневной request budget проверяются regression specs.
+- `bundle exec rubocop --cache false` — 171 files, no offenses.
 - `bundle exec brakeman` — новых application warnings нет; weak EOLRails относится к TASK-0013.
 - `bundle exec vite build` — passed.
 - `ruby scripts/evaluate_llm_ideation.rb` — baseline 9.03, candidate 17.0, delta 7.97, passed.

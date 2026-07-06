@@ -10,11 +10,11 @@ LLM в Collabix дополняет, но не заменяет правила п
 - `COLLABIX_LLM_ENDPOINT`;
 - `COLLABIX_LLM_API_KEY`.
 
-Дополнительные настройки: `COLLABIX_LLM_MODEL`, `COLLABIX_LLM_PATH`, `COLLABIX_LLM_TIMEOUT_SECONDS`, `COLLABIX_LLM_MAX_TOKENS`, `COLLABIX_LLM_TEMPERATURE`. Timeout ограничивается диапазоном 1–15 секунд, output budget — 100–800 токенов, temperature — 0–1.
+Дополнительные настройки: `COLLABIX_LLM_MODEL`, `COLLABIX_LLM_PATH`, `COLLABIX_LLM_TIMEOUT_SECONDS`, `COLLABIX_LLM_MAX_TOKENS`, `COLLABIX_LLM_DAILY_REQUEST_LIMIT`, `COLLABIX_LLM_TEMPERATURE`. Timeout ограничивается диапазоном 1–15 секунд, output budget — 100–800 токенов, дневной лимит — 1–500 запросов на партнёра, temperature — 0–1.
 
 ## Data policy
 
-Отправляются только ниша, география, уровень и curated text карточки/квеста. Не отправляются название компании, email, телефон, Telegram username, ИНН и свободное описание. Prompt и response body не пишутся в лог; событие `llm.ideation.collabix` содержит только status, fallback reason, provider class, model и quest type.
+Отправляются только ниша, география, уровень и curated text карточки/квеста. Не отправляются название компании, email, телефон, Telegram username, ИНН и свободное описание. Prompt и response body не пишутся в лог; событие `llm.ideation.collabix` и `llm_usage_events` содержат только status, budget, provider class, model и quest type.
 
 ## Fallback и ограничения
 

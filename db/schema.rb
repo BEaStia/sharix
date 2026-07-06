@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_06_000001) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -143,6 +143,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000001) do
     t.index ["location_type"], name: "index_locations_on_location_type"
     t.index ["name"], name: "index_locations_on_name"
     t.index ["parent_id"], name: "index_locations_on_parent_id"
+  end
+
+  create_table "llm_usage_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "partner_id", null: false
+    t.string "provider", null: false
+    t.string "model"
+    t.string "status", null: false
+    t.integer "token_budget", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["partner_id", "created_at"], name: "index_llm_usage_events_on_partner_id_and_created_at"
+    t.index ["partner_id"], name: "index_llm_usage_events_on_partner_id"
   end
 
   create_table "niche_complementarities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -323,6 +335,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000001) do
   add_foreign_key "game_participants", "partners"
   add_foreign_key "game_sessions", "partners", column: "moderator_id"
   add_foreign_key "locations", "locations", column: "parent_id"
+  add_foreign_key "llm_usage_events", "partners"
   add_foreign_key "niche_complementarities", "niches"
   add_foreign_key "niche_complementarities", "niches", column: "complementary_niche_id"
   add_foreign_key "niches", "niches", column: "parent_id"

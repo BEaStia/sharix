@@ -16,7 +16,7 @@ review_at: 2026-08-15
 
 ## Mitigation
 
-Функция выключена без явного consent и provider credentials. Prompt исключает прямые идентификаторы и свободное описание, output проходит строгую схему и unsafe-term guard, timeout и max tokens ограничены, любой сбой возвращает детерминированный текст. Метаданные вызова отправляются через `ActiveSupport::Notifications` без prompt и response body.
+Функция выключена без явного consent и provider credentials. Prompt исключает прямые идентификаторы и свободное описание, output проходит строгую схему и unsafe-term guard, timeout, max tokens и дневное число запросов ограничены, любой сбой возвращает детерминированный текст. Метаданные вызова сохраняются без prompt и response body.
 
 ## Trigger
 

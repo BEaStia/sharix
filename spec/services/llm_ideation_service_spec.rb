@@ -76,5 +76,20 @@ RSpec.describe LlmIdeationService do
 
       expect(result).to eq({})
     end
+
+    it 'stops calling the provider after the daily request budget is exhausted' do
+      partner.update!(llm_consent_at: Time.current)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('COLLABIX_LLM_DAILY_REQUEST_LIMIT', 20).and_return('1')
+      allow(provider).to receive(:generate).and_return(valid_output)
+
+      first = described_class.call(partner, quest_type: :unconventional, quest: quest, provider: provider)
+      second = described_class.call(partner, quest_type: :unconventional, quest: quest, provider: provider)
+
+      expect(first).to be_present
+      expect(second).to eq({})
+      expect(provider).to have_received(:generate).once
+      expect(LlmUsageEvent.where(partner: partner).pluck(:status)).to contain_exactly('success')
+    end
   end
 end

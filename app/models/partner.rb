@@ -43,6 +43,7 @@ class Partner < ApplicationRecord
 
   has_many :partner_quests, dependent: :destroy
   has_many :quests, through: :partner_quests
+  has_many :llm_usage_events, dependent: :destroy
 
   has_many :votes, class_name: 'CollaborationVote',
                    foreign_key: 'voter_id',

@@ -26,6 +26,9 @@ class LlmIdeationService < ApplicationService
   def call
     return fallback(:disabled) unless enabled?
 
+    usage_event = reserve_budget
+    return fallback(:budget_exhausted) unless usage_event
+
     output = @provider.generate(
       system_prompt: system_prompt,
       user_prompt: user_prompt,
@@ -33,12 +36,13 @@ class LlmIdeationService < ApplicationService
       temperature: temperature
     )
     validated = validate_output(output)
-    return fallback(:invalid_output) unless validated
+    return fallback(:invalid_output, usage_event: usage_event) unless validated
 
+    usage_event.update!(status: 'success')
     instrument(:success)
     validated
   rescue StandardError => e
-    fallback(:provider_error, error_class: e.class.name)
+    fallback(:provider_error, error_class: e.class.name, usage_event: usage_event)
   end
 
   private
@@ -53,6 +57,26 @@ class LlmIdeationService < ApplicationService
 
   def max_tokens
     ENV.fetch('COLLABIX_LLM_MAX_TOKENS', DEFAULT_MAX_TOKENS).to_i.clamp(100, 800)
+  end
+
+  def daily_request_limit
+    ENV.fetch('COLLABIX_LLM_DAILY_REQUEST_LIMIT', 20).to_i.clamp(1, 500)
+  end
+
+  def reserve_budget
+    @partner.with_lock do
+      today = Time.current.beginning_of_day
+      used = LlmUsageEvent.where(partner: @partner, created_at: today...).count
+      return if used >= daily_request_limit
+
+      LlmUsageEvent.create!(
+        partner: @partner,
+        provider: @provider.class.name,
+        model: @provider.respond_to?(:model) ? @provider.model : nil,
+        status: 'started',
+        token_budget: max_tokens
+      )
+    end
   end
 
   def system_prompt
@@ -144,7 +168,8 @@ class LlmIdeationService < ApplicationService
     end
   end
 
-  def fallback(reason, error_class: nil)
+  def fallback(reason, error_class: nil, usage_event: nil)
+    usage_event&.update(status: reason.to_s) if LlmUsageEvent::STATUSES.include?(reason.to_s)
     instrument(:fallback, reason: reason, error_class: error_class)
     {}
   end
