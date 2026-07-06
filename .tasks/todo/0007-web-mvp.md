@@ -1,7 +1,7 @@
 ---
 id: TASK-0007
 title: Build user-facing web MVP with Inertia
-status: in-progress
+status: todo
 phase: implementation
 priority: P0
 owner: project-team

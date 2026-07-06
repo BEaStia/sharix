@@ -2,17 +2,17 @@
 id: TASK-0002
 title: Stabilize Rails test and lint baseline
 status: in-progress
-phase: verification
+phase: review
 priority: P0
 owner: project-team
 created_at: 2026-06-30
 started_at: 2026-07-01
 finished_at: null
-last_activity_at: 2026-07-01
-blocked: true
-blocked_reason: Full RSpec requires PostgreSQL on port 5433; local Docker daemon is not responding
-blocked_since: 2026-07-01
-unblock_action: Start Docker Desktop, run docker compose -f docker-compose.test.yml up -d, then run db:prepare and full RSpec
+last_activity_at: 2026-07-06
+blocked: false
+blocked_reason: null
+blocked_since: null
+unblock_action: null
 article: ../../.articles/0002-stabilize-quality-baseline.md
 ---
 
@@ -48,9 +48,11 @@ RSpec загружает все specs без boot errors; RuboCop загружа
 ## Verification
 
 - `bundle exec rspec spec/requests/admin_boot_spec.rb spec/controllers/telegram_controller_params_spec.rb spec/scripts/check_docs_spec.rb` — 11 examples, 0 failures.
-- `bundle exec rubocop` — 135 files, no offenses; historic debt зафиксирован в `.rubocop_todo.yml`.
+- `RAILS_ENV=test bundle exec rspec` — 151 examples, 0 failures.
+- `bundle exec rubocop --cache false` — 161 files, no offenses; historic debt зафиксирован в `.rubocop_todo.yml`.
 - `bundle exec brakeman` — mass-assignment warning исправлен; остаётся weak warning о сроке поддержки Rails 7.2.3.
-- Полный `bundle exec rspec` ожидает PostgreSQL на `127.0.0.1:5433`.
+- `ruby scripts/check_docs.rb --all` — passed; `spec/scripts/check_docs_spec.rb` — 7 examples, 0 failures.
+- Production Docker image собран; runtime smoke подтвердил Ruby 3.4.8 и Vite manifest.
 
 ## Review and risks
 
@@ -62,4 +64,4 @@ RSpec загружает все specs без boot errors; RuboCop загружа
 
 ## Handoff
 
-После запуска PostgreSQL выполнить `RAILS_ENV=test bin/rails db:prepare`, полный RSpec и container smoke; затем review.
+Выполнить review зафиксированного commit SHA, устранить P0/P1 и перевести задачу в `ready-for-release`.

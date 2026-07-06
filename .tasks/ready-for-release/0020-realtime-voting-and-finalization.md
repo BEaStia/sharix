@@ -31,7 +31,7 @@ article: ../../.articles/0020-realtime-voting-and-finalization.md
 
 ## Dependencies
 
-[TASK-0017](0017-html5-game-with-websockets.md), [TASK-0019](0019-realtime-turns-and-timers.md), [TASK-0005](0005-game-rules-conformance.md).
+[TASK-0017](../todo/0017-html5-game-with-websockets.md), [TASK-0019](../ready-for-release/0019-realtime-turns-and-timers.md), [TASK-0005](../todo/0005-game-rules-conformance.md).
 
 ## Acceptance criteria
 

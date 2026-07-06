@@ -10,6 +10,7 @@ module DocsAudit
   STATUSES = %w[todo in-progress ready-for-release cancelled].freeze
   REQUIRED_TASK_FIELDS = %w[id title status phase owner created_at last_activity_at blocked].freeze
   NULL_VALUES = [nil, "", "null", "none", "~"].freeze
+  IGNORED_DIRECTORIES = %w[.git node_modules vendor].freeze
   LINK_PATTERN = /(?<!!)\[[^\]]+\]\(([^)]+)\)/
 
   module_function
@@ -70,7 +71,7 @@ module DocsAudit
 
     markdown_files = Dir.glob(root.join("**/*.md"), File::FNM_DOTMATCH).map { |path| Pathname(path) }.sort
     markdown_files.each do |path|
-      next if path.each_filename.include?(".git")
+      next if (path.each_filename.to_a & IGNORED_DIRECTORIES).any?
 
       markdown_links(path.read).each do |link|
         next if link.start_with?("http://", "https://", "mailto:", "#")

@@ -1,8 +1,8 @@
 # Current state
 
-- Updated: 2026-07-01
+- Updated: 2026-07-06
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: [TASK-0002 Stabilize Rails test and lint baseline](../.tasks/in-progress/0002-stabilize-quality-baseline.md); phase `implementation`; WIP = 1.
+- Active task: [TASK-0002 Stabilize Rails test and lint baseline](../.tasks/in-progress/0002-stabilize-quality-baseline.md); phase `review`; WIP = 1.
 
 ## Completed
 
@@ -16,7 +16,7 @@
 
 ## In progress
 
-- TASK-0002: Rails/ActiveAdmin boot и RuboCop configuration исправлены; полный suite ожидает PostgreSQL.
+- TASK-0002: Rails/ActiveAdmin boot и RuboCop configuration исправлены; полный suite и container smoke прошли, задача ожидает review.
 
 ## Verification
 
@@ -27,13 +27,17 @@
 - Полный `bundle exec rspec` — baseline failed before examples: ActiveAdmin/Devise boot error, затем repeated frozen autoload path errors.
 - Project RuboCop — baseline failed before inspection: `.rubocop.yml` требует отсутствующий `rubocop-rails-omakase`.
 - После TASK-0002: no-DB regression suite — 11 examples, 0 failures.
-- После TASK-0002: RuboCop — 135 files, no offenses; старый debt изолирован в `.rubocop_todo.yml`.
+- После TASK-0002: полный RSpec — 151 examples, 0 failures.
+- После TASK-0002: RuboCop — 161 files, no offenses; старый debt изолирован в `.rubocop_todo.yml`.
 - После TASK-0002: Brakeman mass-assignment finding исправлен; остался weak EOLRails warning, вынесенный в TASK-0013.
+- После TASK-0002: production image собран, runtime smoke проверил Ruby 3.4.8 и Vite manifest.
+- Docs audit — passed; regression suite аудитора — 7 examples, 0 failures.
 
 ## Constraints and blockers
 
-- Docker daemon не отвечает, локальный PostgreSQL на `5433` не запущен; полный RSpec временно заблокирован инфраструктурой.
+- Brakeman сообщает weak EOLRails warning для Rails 7.2.3; исправление изолировано в TASK-0013.
+- В рабочем дереве остаются незакоммиченные web/game/localization/LLM изменения других задач; их нельзя включать в TASK-0002 commit.
 
 ## Exact next action
 
-Запустить Docker Desktop и `docker compose -f docker-compose.test.yml up -d`, затем выполнить `RAILS_ENV=test bin/rails db:prepare` и полный RSpec.
+Зафиксировать только изменения TASK-0002, выполнить review этого SHA и опубликовать review record.

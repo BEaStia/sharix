@@ -87,4 +87,11 @@ RSpec.describe DocsAudit do
       ".handoff/current-state.md: broken link ../docs/missing.md"
     )
   end
+
+  it "ignores generated dependency directories" do
+    write(@root, "node_modules/example/README.md", "[Missing](missing.md)\n")
+    write(@root, "vendor/example/README.md", "[Missing](missing.md)\n")
+
+    expect(described_class.audit_repository(@root)).to be_empty
+  end
 end

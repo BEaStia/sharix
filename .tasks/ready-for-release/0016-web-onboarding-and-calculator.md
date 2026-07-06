@@ -31,7 +31,7 @@ article: ../../.articles/0016-web-onboarding-and-calculator.md
 
 ## Dependencies
 
-[TASK-0014](../ready-for-release/0014-inertia-web-foundation.md), [TASK-0003](0003-complete-partner-discovery.md), [TASK-0004](0004-verification-and-moderation.md).
+[TASK-0014](../ready-for-release/0014-inertia-web-foundation.md), [TASK-0003](../todo/0003-complete-partner-discovery.md), [TASK-0004](../todo/0004-verification-and-moderation.md).
 
 ## Acceptance criteria
 
