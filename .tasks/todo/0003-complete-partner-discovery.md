@@ -31,7 +31,7 @@ article: ../../.articles/0003-complete-partner-discovery.md
 
 ## Dependencies
 
-[TASK-0002](../in-progress/0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md), [audit](../../docs/PRODUCT_REQUIREMENTS_AUDIT.md).
+[TASK-0002](../ready-for-release/0002-stabilize-quality-baseline.md), [product brief](../../docs/source/product_brief.md), [audit](../../docs/PRODUCT_REQUIREMENTS_AUDIT.md).
 
 ## Acceptance criteria
 

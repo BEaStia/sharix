@@ -3,7 +3,7 @@
 | Requirement | Source | Task | Verification | ADR | Review | Article |
 |---|---|---|---|---|---|---|
 | Переносимый контекст разработки | legal-raggy workflow | TASK-0001 | `spec/scripts/check_docs_spec.rb` + full audit | ADR-0001 | REVIEW-0001-001 | `.articles/0001-second-brain-bootstrap.md` |
-| Воспроизводимый quality baseline | TASK-0001 verification | TASK-0002 | full RSpec + RuboCop + Brakeman | pending | pending | `.articles/0002-stabilize-quality-baseline.md` |
+| Воспроизводимый quality baseline | TASK-0001 verification | TASK-0002 | full RSpec + RuboCop + Brakeman + container smoke | not required | REVIEW-0002-001 | `.articles/0002-stabilize-quality-baseline.md` |
 | Поиск по нише, гео, бюджету, KPI и ценам | Product brief 3–4 | TASK-0003 | request/service specs + OpenAPI | pending | pending | `.articles/0003-complete-partner-discovery.md` |
 | Верификация и защита от злоупотреблений | Product brief 5, 8 | TASK-0004 | model/request/admin specs | pending | pending | `.articles/0004-verification-and-moderation.md` |
 | Полное соответствие механике игры | Product brief 6 | TASK-0005 | integration + seed invariants | pending | pending | `.articles/0005-game-rules-conformance.md` |

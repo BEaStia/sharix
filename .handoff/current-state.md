@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-06
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: [TASK-0002 Stabilize Rails test and lint baseline](../.tasks/in-progress/0002-stabilize-quality-baseline.md); phase `review`; WIP = 1.
+- Active task: none; WIP = 0.
 
 ## Completed
 
@@ -13,10 +13,11 @@
 - Функциональность сверена с требованиями в [`docs/PRODUCT_REQUIREMENTS_AUDIT.md`](../docs/PRODUCT_REQUIREMENTS_AUDIT.md).
 - Подтверждённые пробелы разложены в TASK-0003–TASK-0012; WIP не превышен.
 - TASK-0001 reviewed на commit `7f7e4ea573cd95e19c6626eaac362ea841ab7f31` и переведён в `ready-for-release`.
+- TASK-0002 reviewed на commit `6741a146ca0d431257d99ee82601a0a76ddb00dc` и переведён в `ready-for-release`.
 
 ## In progress
 
-- TASK-0002: Rails/ActiveAdmin boot и RuboCop configuration исправлены; полный suite и container smoke прошли, задача ожидает review.
+- Активной задачи нет. Следующая задача должна быть явно перемещена из `todo` с сохранением WIP = 1.
 
 ## Verification
 
@@ -36,8 +37,8 @@
 ## Constraints and blockers
 
 - Brakeman сообщает weak EOLRails warning для Rails 7.2.3; исправление изолировано в TASK-0013.
-- В рабочем дереве остаются незакоммиченные web/game/localization/LLM изменения других задач; их нельзя включать в TASK-0002 commit.
+- В рабочем дереве остаются незакоммиченные web/game/localization/LLM изменения других задач; перед следующим commit их нужно разделить по task scope.
 
 ## Exact next action
 
-Зафиксировать только изменения TASK-0002, выполнить review этого SHA и опубликовать review record.
+Выбрать одну следующую задачу; для текущих LLM-изменений естественный кандидат — TASK-0011. Lint/warning cleanup зафиксирован в TASK-0022.

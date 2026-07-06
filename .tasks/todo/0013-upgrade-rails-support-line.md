@@ -30,7 +30,7 @@ article: ../../.articles/0013-upgrade-rails-support-line.md
 
 ## Dependencies
 
-[TASK-0002](../in-progress/0002-stabilize-quality-baseline.md) должен дать исполняемый полный suite.
+[TASK-0002](../ready-for-release/0002-stabilize-quality-baseline.md) предоставляет исполняемый полный suite.
 
 ## Acceptance criteria
 
