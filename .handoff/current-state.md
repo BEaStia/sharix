@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-08
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: TASK-0017; WIP = 1.
+- Active task: none; WIP = 0.
 
 ## Completed
 
@@ -15,11 +15,12 @@
 - TASK-0001 reviewed на commit `7f7e4ea573cd95e19c6626eaac362ea841ab7f31` и переведён в `ready-for-release`.
 - TASK-0002 reviewed на commit `6741a146ca0d431257d99ee82601a0a76ddb00dc` и переведён в `ready-for-release`.
 - TASK-0011 reviewed на commit `2d348bcec68a5d6f52a41dcfd6749d60be549d80` и переведён в `ready-for-release`.
+- TASK-0017 reviewed на commit `06bf521` и переведён в `ready-for-release`; временная Playwright devDependency удалена перед закрытием.
 
 ## In progress
 
-- TASK-0017 (`.tasks/in-progress/0017-html5-game-with-websockets.md`) активна.
-- В рамках TASK-0017 добавлен первый outbox-инкремент для game-room WebSocket broadcasts:
+- Активной задачи нет.
+- В рамках закрытой TASK-0017 добавлен первый outbox-инкремент для game-room WebSocket broadcasts:
   - `OutboxEvent` хранит durable side effect payload/status/attempts.
   - `OutboxEventProcessorJob` доставляет `game_room.broadcast` в ActionCable и помечает `delivered`/`failed`.
   - `GameRoomBroadcaster` теперь создаёт outbox event и enqueue job вместо прямого broadcast.
@@ -57,16 +58,15 @@
   - `rtk ruby scripts/check_docs.rb --all` — passed.
   - `rtk docker build -t collabix:task-0017 .` — passed.
   - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — passed.
+- Review TASK-0017: `.reviews/TASK-0017/review-001.md` — passed; открытых P0/P1/P2 нет.
 
 ## Constraints and blockers
 
 - Brakeman сообщает weak EOLRails warning для Rails 7.2.3; исправление изолировано в TASK-0013.
-- В рабочем дереве остаются незакоммиченные web/game/localization/LLM изменения других задач; перед следующим commit их нужно разделить по task scope.
 - In-app browser QA заблокирован ошибкой sandbox configuration; внешний Playwright fallback выполнен с явного разрешения пользователя.
 - Обнаружено и исправлено: `.env` DATABASE_URL ранее переопределял test database; теперь `TEST_DATABASE_URL` явно изолирует `collab_test` и защищён regression spec.
 - Outbox пока покрывает только `game_room.broadcast`; Telegram, LLM request metadata и second-brain/task workflow расширение вынесены в TASK-0023.
 
 ## Exact next action
 
-Продолжить TASK-0017: выполнить полный DoD/review/article и разделить/зафиксировать dirty web/game/localization diff перед переносом в `ready-for-release`.
-Статья TASK-0017 создана: `.articles/0017-html5-game-websockets.md`.
+Выбрать следующую WIP-задачу. Ближайшие кандидаты: TASK-0005 (game rules conformance), TASK-0023 (расширение outbox side effects) или TASK-0013 (Rails/Brakeman maintenance).

@@ -31,7 +31,7 @@ article: ../../.articles/0021-reconnect-and-moderator-controls.md
 
 ## Dependencies
 
-[TASK-0017](../in-progress/0017-html5-game-with-websockets.md), [TASK-0018](../ready-for-release/0018-game-room-and-join-flow.md), [TASK-0019](../ready-for-release/0019-realtime-turns-and-timers.md), [TASK-0020](../ready-for-release/0020-realtime-voting-and-finalization.md).
+[TASK-0017](../ready-for-release/0017-html5-game-with-websockets.md), [TASK-0018](../ready-for-release/0018-game-room-and-join-flow.md), [TASK-0019](../ready-for-release/0019-realtime-turns-and-timers.md), [TASK-0020](../ready-for-release/0020-realtime-voting-and-finalization.md).
 
 ## Acceptance criteria
 

@@ -1,13 +1,13 @@
 ---
 id: TASK-0017
 title: Build HTML5 game layer with websockets
-status: in-progress
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-07-02
 started_at: 2026-07-08
-finished_at: null
+finished_at: 2026-07-08
 last_activity_at: 2026-07-08
 blocked: false
 blocked_reason: null
@@ -54,11 +54,13 @@ article: ../../.articles/0017-html5-game-websockets.md
 
 ## Review and risks
 
+Review пройден в `.reviews/TASK-0017/review-001.md`.
+
 Не дублировать game rules на клиенте. Не терять состояние при reconnect. Не смешивать moderator actions и player actions в одном неявном канале.
 
 ## Article
 
-Создать `.articles/0017-html5-game-websockets.md` перед завершением.
+Статья создана: `.articles/0017-html5-game-websockets.md`.
 
 ## Handoff
 

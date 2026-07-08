@@ -31,7 +31,7 @@ article: ../../.articles/0023-expand-outbox-side-effects.md
 
 ## Dependencies
 
-[ADR-0003](../../.decisions/0003-outbox-for-reliable-side-effects.md), [TASK-0017](../in-progress/0017-html5-game-with-websockets.md).
+[ADR-0003](../../.decisions/0003-outbox-for-reliable-side-effects.md), [TASK-0017](../ready-for-release/0017-html5-game-with-websockets.md).
 
 ## Acceptance criteria
 
