@@ -85,8 +85,8 @@
   max-width: 58ch;
   margin: 24px 0 0;
   color: var(--text-muted);
-  font-size: 1.07rem;
-  line-height: 1.62;
+  font-size: clamp(0.94rem, 0.9vw, 1.01rem);
+  line-height: 1.55;
 }
 
 .ctaRow {
@@ -464,6 +464,11 @@
     max-width: 10.5ch;
     font-size: 2.15rem;
     line-height: 1;
+  }
+
+  .heroCopy p {
+    font-size: 0.92rem;
+    line-height: 1.5;
   }
 
   .ctaRow,

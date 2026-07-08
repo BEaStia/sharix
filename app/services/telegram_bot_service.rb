@@ -105,24 +105,22 @@ class TelegramBotService < ApplicationService
     partner = find_or_create_partner
 
     if partner.persisted? && !pending_registration?
+      verification = partner.verified ? bot_t('start.verified_ok') : bot_t('start.verified_prompt')
       send_message(
-        "👋 Добро пожаловать в Коллабикс!\n\n" \
-        "Ваш профиль: #{partner.company_name}\n" \
-        "Уровень: #{partner.level}\n" \
-        "Фишки: #{partner.chips_count}\n\n" \
-        "#{partner.verified ? '✅ Верифицирован' : '⚠️ Пройдите верификацию: /verify'}\n\n" \
-        "Используйте /help для списка команд."
+        bot_t(
+          'start.welcome_existing',
+          company_name: partner.company_name,
+          level: partner.level,
+          chips: partner.chips_count,
+          verification: verification
+        )
       )
     else
       unless partner.persisted?
         partner.save!
         set_pending_registration
       end
-      send_message(
-        "👋 Добро пожаловать в Коллабикс!\n\n" \
-        "Для регистрации введите название вашей компании:",
-        reply_markup: { force_reply: true }
-      )
+      send_message(bot_t('start.registration_prompt'), reply_markup: { force_reply: true })
     end
   end
 
@@ -130,24 +128,19 @@ class TelegramBotService < ApplicationService
     partner = find_partner
     unless partner
       clear_pending_registration
-      send_message("❌ Сессия истекла. Нажмите /start для регистрации.")
+      send_message(bot_t('start.session_expired'))
       return
     end
 
     company_name = text.to_s.strip
     if company_name.blank?
-      send_message("Введите непустое название компании:")
+      send_message(bot_t('start.empty_company_name'))
       return
     end
 
     partner.update!(company_name: company_name)
     clear_pending_registration
-    send_message(
-      "✅ Профиль создан!\n\n" \
-      "🏢 #{partner.company_name}\n\n" \
-      "Пройдите верификацию для полного доступа: /verify\n" \
-      "Или используйте /help для списка команд."
-    )
+    send_message(bot_t('start.profile_created', company_name: partner.company_name))
   end
 
   # ============================================================
@@ -159,7 +152,7 @@ class TelegramBotService < ApplicationService
     return send_auth_required unless partner
 
     if partner.verified?
-      send_message("✅ Ваш бизнес уже верифицирован!")
+      send_message(bot_t('verify.already_verified'))
       return
     end
 
@@ -167,14 +160,7 @@ class TelegramBotService < ApplicationService
     set_verify_step(:company_name)
     set_verify_data({})
 
-    send_message(
-      "📋 *Верификация бизнеса*\n\n" \
-      "Ответьте на 10 вопросов для получения статуса верифицированного партнера.\n" \
-      "Это откроет полный доступ к платформе.\n\n" \
-      "Шаг 1/10\n" \
-      "🏢 *Введите название компании:*",
-      parse_mode: 'Markdown'
-    )
+    send_message(bot_t('verify.title'), parse_mode: 'Markdown')
   end
 
   def handle_verify_step(text)
@@ -189,32 +175,19 @@ class TelegramBotService < ApplicationService
       data[:company_name] = text
       set_verify_data(data)
       advance_verify_step(:website)
-      send_message(
-        "✅ Компания: *#{text}*\n\n" \
-        "Шаг 2/10\n" \
-        "🌐 *Введите сайт компании* (или «нет» если нет сайта):",
-        parse_mode: 'Markdown'
-      )
+      send_message(bot_t('verify.company_received', company_name: text), parse_mode: 'Markdown')
 
     when :website
       data[:website] = text == 'нет' ? nil : text
       set_verify_data(data)
       advance_verify_step(:inn)
-      send_message(
-        "Шаг 3/10\n" \
-        "🔢 *Введите ИНН* (или «нет» для самозанятых):",
-        parse_mode: 'Markdown'
-      )
+      send_message(bot_t('verify.website'), parse_mode: 'Markdown')
 
     when :inn
       data[:inn] = text == 'нет' ? nil : text
       set_verify_data(data)
       advance_verify_step(:contact_info)
-      send_message(
-        "Шаг 4/10\n" \
-        "📞 *Контакт для обратной связи* (телефон или email):",
-        parse_mode: 'Markdown'
-      )
+      send_message(bot_t('verify.inn'), parse_mode: 'Markdown')
 
     when :contact_info
       data[:contact_info] = text
@@ -227,12 +200,7 @@ class TelegramBotService < ApplicationService
         pair.map { |n| { text: n.name, callback_data: "verify_niche_#{n.id}" } }
       end
 
-      send_message(
-        "Шаг 5/10\n" \
-        "🏷 *Выберите основную нишу:*",
-        parse_mode: 'Markdown',
-        reply_markup: { inline_keyboard: buttons }
-      )
+      send_message(bot_t('verify.niche'), parse_mode: 'Markdown', reply_markup: { inline_keyboard: buttons })
 
     when :niche
       # Если пришел текст вместо кнопки — ищем нишу по имени
@@ -243,26 +211,23 @@ class TelegramBotService < ApplicationService
         set_verify_data(data)
         advance_verify_step(:budget)
         send_message(
-          "✅ Ниша: *#{niche.name}*\n\n" \
-          "Шаг 6/10\n" \
-          "💰 *Бюджет на коллаборации (₽/мес):*\n" \
-          "Введите число или выберите:",
+          bot_t('verify.budget', niche_name: niche.name),
           parse_mode: 'Markdown',
           reply_markup: {
             inline_keyboard: [
               [
-                { text: 'До 10 000 ₽', callback_data: 'verify_budget_10000' },
-                { text: '10-50 000 ₽', callback_data: 'verify_budget_50000' }
+                { text: bot_t('verify.budget_10000'), callback_data: 'verify_budget_10000' },
+                { text: bot_t('verify.budget_50000'), callback_data: 'verify_budget_50000' }
               ],
               [
-                { text: '50-200 000 ₽', callback_data: 'verify_budget_200000' },
-                { text: '200 000+ ₽', callback_data: 'verify_budget_500000' }
+                { text: bot_t('verify.budget_200000'), callback_data: 'verify_budget_200000' },
+                { text: bot_t('verify.budget_500000'), callback_data: 'verify_budget_500000' }
               ]
             ]
           }
         )
       else
-        send_message("Ниша не найдена. Выберите из кнопок выше или введите название ниши:")
+        send_message(bot_t('verify.niche_not_found'))
       end
 
     when :budget
@@ -271,25 +236,16 @@ class TelegramBotService < ApplicationService
         data[:budget] = budget
         set_verify_data(data)
         advance_verify_step(:geo)
-        send_message(
-          "Шаг 7/10\n" \
-          "📍 *Город/регион работы:*",
-          parse_mode: 'Markdown'
-        )
+        send_message(bot_t('verify.geo'), parse_mode: 'Markdown')
       else
-        send_message("Введите числовое значение бюджета (например: 50000):")
+        send_message(bot_t('verify.invalid_budget'))
       end
 
     when :geo
       data[:geo] = text
       set_verify_data(data)
       advance_verify_step(:kpi_average_check)
-      send_message(
-        "Шаг 8/10\n" \
-        "📊 *KPI: Средний чек (₽):*\n" \
-        "Введите средний чек вашей услуги/товара:",
-        parse_mode: 'Markdown'
-      )
+      send_message(bot_t('verify.kpi_average_check'), parse_mode: 'Markdown')
 
     when :kpi_average_check
       check = text.gsub(/[^\d]/, '').to_i
@@ -297,14 +253,9 @@ class TelegramBotService < ApplicationService
         data[:kpi_average_check] = check
         set_verify_data(data)
         advance_verify_step(:kpi_nps)
-        send_message(
-          "Шаг 9/10\n" \
-          "📊 *KPI: NPS клиентов (0-100):*\n" \
-          "Если не знаете — введите «нет»:",
-          parse_mode: 'Markdown'
-        )
+        send_message(bot_t('verify.kpi_nps'), parse_mode: 'Markdown')
       else
-        send_message("Введите числовое значение среднего чека:")
+        send_message(bot_t('verify.invalid_avg_check'))
       end
 
     when :kpi_nps
@@ -316,13 +267,7 @@ class TelegramBotService < ApplicationService
       end
       set_verify_data(data)
       advance_verify_step(:kpi_deal_cycle)
-      send_message(
-        "Шаг 10/10\n" \
-        "📊 *KPI: Цикл сделки (дней):*\n" \
-        "Сколько дней от первого контакта до оплаты?\n" \
-        "Если не знаете — введите «нет»:",
-        parse_mode: 'Markdown'
-      )
+      send_message(bot_t('verify.kpi_deal_cycle'), parse_mode: 'Markdown')
 
     when :kpi_deal_cycle
       if text == 'нет'
@@ -376,24 +321,22 @@ class TelegramBotService < ApplicationService
     clear_verify_state
 
     # Отправляем подтверждение
-    summary = "✅ *Верификация пройдена!*\n\n"
-    summary += "🏢 #{data[:company_name]}\n"
-    summary += "🌐 #{data[:website]}\n" if data[:website]
-    summary += "🔢 ИНН: #{data[:inn]}\n" if data[:inn]
-    summary += "📞 #{data[:contact_info]}\n"
-    summary += "🏷 #{data[:niche_name]}\n" if data[:niche_name]
-    summary += "💰 Бюджет: #{number_to_currency(data[:budget])}\n" if data[:budget]
-    summary += "📍 #{data[:geo]}\n" if data[:geo]
-    summary += "\n📊 *KPI:*\n"
-    summary += "• Средний чек: #{number_to_currency(data[:kpi_average_check])}\n" if data[:kpi_average_check]
-    summary += "• NPS: #{data[:kpi_nps]}\n" if data[:kpi_nps]
-    summary += "• Цикл сделки: #{data[:kpi_deal_cycle]} дн.\n" if data[:kpi_deal_cycle]
-    summary += "\nТеперь вы можете:\n"
-    summary += "🎯 /quest — получить квест\n"
-    summary += "🔍 /find — найти партнера\n"
-    summary += "🎮 /game — присоединиться к игре"
-
-    send_message(summary, parse_mode: 'Markdown')
+    send_message(
+      bot_t(
+        'verify.completed',
+        company_name: data[:company_name],
+        website_line: data[:website] ? "🌐 #{data[:website]}\n" : '',
+        inn_line: data[:inn] ? "🔢 ИНН: #{data[:inn]}\n" : '',
+        contact_info: data[:contact_info],
+        niche_line: data[:niche_name] ? "🏷 #{data[:niche_name]}\n" : '',
+        budget_line: data[:budget] ? "💰 Бюджет: #{number_to_currency(data[:budget])}\n" : '',
+        geo_line: data[:geo] ? "📍 #{data[:geo]}\n" : '',
+        avg_check_line: data[:kpi_average_check] ? "• Средний чек: #{number_to_currency(data[:kpi_average_check])}\n" : '',
+        nps_line: data[:kpi_nps] ? "• NPS: #{data[:kpi_nps]}\n" : '',
+        deal_cycle_line: data[:kpi_deal_cycle] ? "• Цикл сделки: #{data[:kpi_deal_cycle]} дн.\n" : ''
+      ),
+      parse_mode: 'Markdown'
+    )
   end
 
   # ============================================================
@@ -405,35 +348,29 @@ class TelegramBotService < ApplicationService
     return send_auth_required unless partner
 
     kpi = partner.current_kpi
-
-    text = "📊 *Ваш профиль*\n\n" \
-           "🏢 #{partner.company_name}\n" \
-           "📍 Уровень: #{level_emoji(partner.level)} #{partner.level}\n" \
-           "⭐ Рейтинг: #{partner.rating}/5\n" \
-           "🎮 Фишки: #{partner.chips_count}\n" \
-           "✅ Верификация: #{partner.verified ? 'Да' : 'Нет (/verify)'}\n\n"
-
-    if partner.niches.any?
-      text += "🏷 Ниши: #{partner.niches.pluck(:name).join(', ')}\n"
-    end
-
-    if partner.locations.any?
-      text += "📍 Гео: #{partner.locations.pluck(:name).join(', ')}\n"
-    end
-
-    if kpi
-      text += "\n📈 *KPI:*\n" \
-              "• Средний чек: #{number_to_currency(kpi.average_check)}\n" \
-              "• NPS: #{kpi.nps_score}\n" \
-              "• Цикл сделки: #{kpi.deal_cycle_days} дн.\n" \
-              "• Клиентов/мес: #{kpi.monthly_clients}\n"
-    end
-
-    text += "\n📊 *Коллаборации:*\n" \
-            "• Всего: #{partner.total_collaborations_count}\n" \
-            "• Успешных: #{partner.completed_collaborations_count}"
-
-    send_message(text, parse_mode: 'Markdown')
+    send_message(
+      bot_t(
+        'profile.title',
+        company_name: partner.company_name,
+        level_emoji: level_emoji(partner.level),
+        level: partner.level,
+        rating: partner.rating,
+        chips: partner.chips_count,
+        verified: partner.verified ? bot_t('profile.verified_yes') : bot_t('profile.verified_no'),
+        niches: partner.niches.any? ? bot_t('profile.niches', value: partner.niches.pluck(:name).join(', ')) : '',
+        geo: partner.locations.any? ? bot_t('profile.geo', value: partner.locations.pluck(:name).join(', ')) : '',
+        kpi: kpi ? bot_t(
+          'profile.kpi',
+          average_check: number_to_currency(kpi.average_check),
+          nps: kpi.nps_score,
+          deal_cycle: "#{kpi.deal_cycle_days} дн.",
+          monthly_clients: kpi.monthly_clients
+        ) : '',
+        total_collaborations: partner.total_collaborations_count,
+        completed_collaborations: partner.completed_collaborations_count
+      ),
+      parse_mode: 'Markdown'
+    )
   end
 
   # ============================================================
@@ -449,10 +386,12 @@ class TelegramBotService < ApplicationService
     if active_quest
       remaining = active_quest.time_remaining
       send_message(
-        "🎯 У вас есть активный квест!\n\n" \
-        "*#{active_quest.quest.title}*\n" \
-        "⏱ Осталось: #{remaining / 60} мин #{remaining % 60} сек\n\n" \
-        "#{active_quest.quest.instructions}",
+        bot_t(
+          'quest.active',
+          title: active_quest.quest.title,
+          remaining: "#{remaining / 60} мин #{remaining % 60} сек",
+          instructions: active_quest.quest.instructions
+        ),
         parse_mode: 'Markdown',
         reply_markup: quest_action_keyboard(active_quest)
       )
@@ -461,20 +400,14 @@ class TelegramBotService < ApplicationService
 
     # Предлагаем выбрать тип квеста
     send_message(
-      "🎯 *Выберите тип квеста:*\n\n" \
-      "🤝 *Коллаборация* — придумайте коллаборацию с партнером из карточки\n" \
-      "   → После выполнения: контакты реальных партнеров\n\n" \
-      "💬 *Нетворкинг* — напишите потенциальному партнеру\n" \
-      "   → Награда за установление контакта\n\n" \
-      "🔮 *Неочевидная коллаборация* — коллаборация с компанией из другой сферы\n" \
-      "   → Опишите 3 гипотезы синергии → контакты партнеров",
+      bot_t('quest.choose_type'),
       parse_mode: 'Markdown',
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🤝 Коллаборация', callback_data: 'quest_type_collaboration' }],
-          [{ text: '💬 Нетворкинг', callback_data: 'quest_type_networking' }],
-          [{ text: '🔮 Неочевидная', callback_data: 'quest_type_unconventional' }],
-          [{ text: '🎲 Случайный', callback_data: 'quest_type_random' }]
+          [{ text: bot_t('quest.types.collab'), callback_data: 'quest_type_collaboration' }],
+          [{ text: bot_t('quest.types.networking'), callback_data: 'quest_type_networking' }],
+          [{ text: bot_t('quest.types.unconventional'), callback_data: 'quest_type_unconventional' }],
+          [{ text: bot_t('quest.types.random'), callback_data: 'quest_type_random' }]
         ]
       }
     )
@@ -487,49 +420,25 @@ class TelegramBotService < ApplicationService
     result = QuestGeneratorService.call(partner, quest_type: quest_type)
 
     if result[:error]
-      send_message("❌ #{result[:error]}")
+      send_message(bot_t('quest.failed', error: result[:error]))
       return
     end
 
     pq = result[:partner_quest]
     assignment = result[:assignment]
-
-    text = "🎯 *Новый квест!*\n\n" \
-           "*#{pq.quest.title}*\n" \
-           "Сложность: #{difficulty_emoji(pq.quest.difficulty)}\n" \
-           "Награда: #{pq.quest.reward_chips} 🪙\n" \
-           "Время: #{pq.quest.time_limit_minutes} мин\n\n" \
-           "#{assignment[:instructions]}\n\n"
-
-    if assignment[:card]
-      text += "🃏 Карточка: *#{assignment[:card][:name]}*\n"
-      text += "Ниша: #{assignment[:card][:niche]}\n" if assignment[:card][:niche]
-    end
-
-    if assignment[:partner]
-      text += "👤 Партнер: *#{assignment[:partner][:company_name]}*\n"
-      text += "💬 @#{assignment[:partner][:telegram_username]}\n" if assignment[:partner][:telegram_username]
-    end
-
-    # Для нетворкинга — добавляем подсказки для начала общения
-    if assignment[:conversation_starters]&.any?
-      text += "\n💡 *Варианты начала разговора:*\n"
-      assignment[:conversation_starters].each_with_index do |starter, i|
-        text += "#{i + 1}. #{starter}\n"
-      end
-    end
-
-    # Для unconventional — шаблон гипотез
-    if assignment[:hypotheses_template]
-      text += "\n📝 *Опишите 3 гипотезы:*\n"
-      assignment[:hypotheses_template].each_with_index do |h, i|
-        text += "#{i + 1}. *#{h[:title]}*: #{h[:hint]}\n"
-      end
-    end
-
-    if assignment[:reward_type] == 'contacts'
-      text += "\n🎁 *Награда:* #{assignment[:reward_description]}"
-    end
+    text = bot_t(
+      'quest.new',
+      title: pq.quest.title,
+      difficulty: difficulty_emoji(pq.quest.difficulty),
+      reward: pq.quest.reward_chips,
+      time: pq.quest.time_limit_minutes,
+      instructions: "#{assignment[:instructions]}\n\n",
+      card: assignment[:card] ? bot_t('quest.card', name: assignment[:card][:name], niche: assignment[:card][:niche]) : '',
+      partner: assignment[:partner] ? bot_t('quest.partner', company_name: assignment[:partner][:company_name], telegram_username: assignment[:partner][:telegram_username]) : '',
+      conversation: assignment[:conversation_starters]&.any? ? bot_t('quest.conversation', items: assignment[:conversation_starters].each_with_index.map { |starter, i| "#{i + 1}. #{starter}" }.join("\n")) : '',
+      hypotheses: assignment[:hypotheses_template] ? bot_t('quest.hypotheses', items: assignment[:hypotheses_template].each_with_index.map { |h, i| "#{i + 1}. *#{h[:title]}*: #{h[:hint]}" }.join("\n")) : '',
+      reward_note: assignment[:reward_type] == 'contacts' ? bot_t('quest.reward_note', reward_description: assignment[:reward_description]) : ''
+    )
 
     send_message(text, parse_mode: 'Markdown', reply_markup: quest_action_keyboard(pq))
   end
@@ -545,18 +454,15 @@ class TelegramBotService < ApplicationService
     result = PartnerMatcherService.call(partner, limit: 5)
 
     if result[:matches].empty?
-      send_message("🔍 Подходящих партнеров пока не найдено.\n\nПопробуйте позже, когда на платформе будет больше участников.")
+      send_message(bot_t('find.empty'))
       return
     end
 
-    text = "🔍 *Топ-5 партнеров для вас:*\n\n"
+    text = bot_t('find.title') + "\n\n"
 
     result[:matches].each_with_index do |match, index|
       p = match[:partner]
-      text += "#{index + 1}. *#{p.company_name}*\n" \
-              "   📍 #{p.level} | ⭐ #{p.rating}\n" \
-              "   🎯 Совместимость: #{(match[:total_score] * 100).round}%\n" \
-              "   💰 ROI: #{match[:roi][:value].round}%\n\n"
+      text += bot_t('find.match_line', index: index + 1, company_name: p.company_name, level: p.level, rating: p.rating, compatibility: (match[:total_score] * 100).round, roi: match[:roi][:value].round)
     end
 
     send_message(text, parse_mode: 'Markdown', reply_markup: find_keyboard(result[:matches]))
@@ -573,23 +479,14 @@ class TelegramBotService < ApplicationService
     games = GameSession.status_waiting.limit(5)
 
     if games.empty?
-      send_message(
-        "🎮 Нет доступных игр.\n\nСоздайте новую игру на платформе!",
-        reply_markup: {
-          inline_keyboard: [
-            [{ text: '🌐 Открыть платформу', url: 'https://clb.igor-pavlov.ru/game' }]
-          ]
-        }
-      )
+      send_message(bot_t('game.empty'), reply_markup: { inline_keyboard: [[{ text: bot_t('game.platform_button'), url: 'https://clb.igor-pavlov.ru/game' }]] })
       return
     end
 
-    text = "🎮 *Доступные игры:*\n\n"
+    text = bot_t('game.title') + "\n\n"
 
     games.each do |game|
-      text += "• *#{game.name || 'Игра'}*\n" \
-              "  Код: `#{game.join_code}`\n" \
-              "  Участники: #{game.game_participants.count}/#{game.max_participants}\n\n"
+      text += bot_t('game.line', name: game.name || 'Игра', join_code: game.join_code, participants: game.game_participants.count, max_participants: game.max_participants)
     end
 
     send_message(text, parse_mode: 'Markdown', reply_markup: game_keyboard(games))
@@ -606,22 +503,15 @@ class TelegramBotService < ApplicationService
     collabs = partner.all_collaborations.order(created_at: :desc).limit(5)
 
     if collabs.empty?
-      send_message(
-        "📋 У вас пока нет коллабораций.\n\n" \
-        "🎯 /quest — получите квест для первой коллаборации\n" \
-        "🔍 /find — найдите подходящего партнера"
-      )
+      send_message(bot_t('collab.empty'))
       return
     end
 
-    text = "📋 *Ваши коллаборации:*\n\n"
+    text = bot_t('collab.title') + "\n\n"
 
     collabs.each do |collab|
       other = collab.initiator_id == partner.id ? collab.target : collab.initiator
-      text += "• *#{collab.title.truncate(30)}*\n" \
-              "  С: #{other&.company_name || 'Не указан'}\n" \
-              "  Статус: #{status_emoji(collab.status)} #{collab.status}\n" \
-              "  ROI: #{collab.estimated_roi&.round || '?'}%\n\n"
+      text += bot_t('collab.line', title: collab.title.truncate(30), company_name: other&.company_name || bot_t('collab.unknown'), status_emoji: status_emoji(collab.status), status: collab.status, roi: collab.estimated_roi&.round || '?')
     end
 
     send_message(text, parse_mode: 'Markdown')
@@ -632,26 +522,13 @@ class TelegramBotService < ApplicationService
   # ============================================================
 
   def handle_help
-    text = "🤖 *Команды Коллабикс:*\n\n" \
-           "/start - Регистрация/вход\n" \
-           "/verify - Верификация бизнеса (анкета)\n" \
-           "/profile - Мой профиль и KPI\n" \
-           "/quest - Получить квест\n" \
-           "/find - Найти партнера\n" \
-           "/game - Игровые сессии\n" \
-           "/collab - Мои коллаборации\n" \
-           "/help - Эта справка\n\n" \
-           "🎯 *Типы квестов:*\n" \
-           "🤝 Коллаборация — придумай коллаборацию → получи контакты\n" \
-           "💬 Нетворкинг — напиши партнеру → заработай фишки\n" \
-           "🔮 Неочевидная — 3 гипотезы синергии → контакты\n\n" \
-           "🌐 Полная версия: clb.igor-pavlov.ru"
+    text = bot_t('help.text')
 
     send_message(text, parse_mode: 'Markdown')
   end
 
   def handle_unknown
-    send_message("🤔 Неизвестная команда. Используйте /help для списка команд.")
+    send_message(bot_t('help.unknown_command'))
   end
 
   # ============================================================
@@ -674,13 +551,7 @@ class TelegramBotService < ApplicationService
     when /^quest_type_(.+)$/
       handle_quest_type_callback(::Regexp.last_match(1))
     when /^complete_quest_(.+)$/
-      send_message(
-        "📝 Отправьте описание вашей коллаборации текстом.\n\n" \
-        "Для квестов типа «неочевидная коллаборация» опишите 3 гипотезы:\n" \
-        "1. Совместный продукт: ...\n" \
-        "2. Обмен аудиторией: ...\n" \
-        "3. Совместный контент: ..."
-      )
+      send_message(bot_t('callback.complete_quest'))
     end
   end
 
@@ -695,20 +566,17 @@ class TelegramBotService < ApplicationService
     advance_verify_step(:budget)
 
     send_message(
-      "✅ Ниша: *#{niche.name}*\n\n" \
-      "Шаг 6/10\n" \
-      "💰 *Бюджет на коллаборации (₽/мес):*\n" \
-      "Введите число или выберите:",
+      bot_t('verify.budget', niche_name: niche.name),
       parse_mode: 'Markdown',
       reply_markup: {
-        inline_keyboard: [
+          inline_keyboard: [
           [
-            { text: 'До 10 000 ₽', callback_data: 'verify_budget_10000' },
-            { text: '10-50 000 ₽', callback_data: 'verify_budget_50000' }
+            { text: bot_t('verify.budget_10000'), callback_data: 'verify_budget_10000' },
+            { text: bot_t('verify.budget_50000'), callback_data: 'verify_budget_50000' }
           ],
           [
-            { text: '50-200 000 ₽', callback_data: 'verify_budget_200000' },
-            { text: '200 000+ ₽', callback_data: 'verify_budget_500000' }
+            { text: bot_t('verify.budget_200000'), callback_data: 'verify_budget_200000' },
+            { text: bot_t('verify.budget_500000'), callback_data: 'verify_budget_500000' }
           ]
         ]
       }
@@ -721,12 +589,7 @@ class TelegramBotService < ApplicationService
     set_verify_data(data)
     advance_verify_step(:geo)
 
-    send_message(
-      "✅ Бюджет: #{number_to_currency(budget)}\n\n" \
-      "Шаг 7/10\n" \
-      "📍 *Город/регион работы:*",
-      parse_mode: 'Markdown'
-    )
+    send_message(bot_t('verify.geo'), parse_mode: 'Markdown')
   end
 
   def handle_quest_type_callback(type)
@@ -796,9 +659,11 @@ class TelegramBotService < ApplicationService
   end
 
   def send_auth_required
-    send_message(
-      "❌ Вы не зарегистрированы.\n\nИспользуйте /start для регистрации."
-    )
+    send_message(bot_t('auth_required'))
+  end
+
+  def bot_t(key, **vars)
+    I18n.t("telegram_bot.#{key}", **vars)
   end
 
   def send_message(text, **options)
@@ -846,21 +711,21 @@ class TelegramBotService < ApplicationService
   def quest_action_keyboard(partner_quest)
     {
       inline_keyboard: [
-        [{ text: '✅ Завершить квест', callback_data: "complete_quest_#{partner_quest.id}" }]
+        [{ text: bot_t('buttons.complete_quest'), callback_data: "complete_quest_#{partner_quest.id}" }]
       ]
     }
   end
 
   def find_keyboard(matches)
     buttons = matches.first(3).map do |match|
-      [{ text: "👤 #{match[:partner].company_name.truncate(20)}", callback_data: "view_partner_#{match[:partner].id}" }]
+      [{ text: bot_t('buttons.open_partner', name: match[:partner].company_name.truncate(20)), callback_data: "view_partner_#{match[:partner].id}" }]
     end
     { inline_keyboard: buttons }
   end
 
   def game_keyboard(games)
     buttons = games.map do |game|
-      [{ text: "🎮 #{game.join_code}", callback_data: "join_game_#{game.id}" }]
+      [{ text: bot_t('buttons.open_game', join_code: game.join_code), callback_data: "join_game_#{game.id}" }]
     end
     { inline_keyboard: buttons }
   end
@@ -872,14 +737,14 @@ class TelegramBotService < ApplicationService
 
     game = GameSession.find_by(id: game_id)
     unless game
-      send_message("❌ Игра не найдена.")
+      send_message(bot_t('errors.game_not_found'))
       return
     end
 
     if game.add_participant(partner)
-      send_message("✅ Вы присоединились к игре!\n\nКод: #{game.join_code}")
+      send_message(bot_t('errors.joined_game', join_code: game.join_code))
     else
-      send_message("❌ Не удалось присоединиться (игра заполнена или уже началась).")
+      send_message(bot_t('errors.join_failed'))
     end
   end
 
@@ -889,7 +754,7 @@ class TelegramBotService < ApplicationService
 
     target = Partner.find_by(id: partner_id)
     unless target
-      send_message("❌ Партнер не найден.")
+      send_message(bot_t('errors.partner_not_found'))
       return
     end
 
@@ -898,7 +763,7 @@ class TelegramBotService < ApplicationService
     text = "👤 *#{target.company_name}*\n\n" \
            "📍 Уровень: #{level_emoji(target.level)} #{target.level}\n" \
            "⭐ Рейтинг: #{target.rating}/5\n" \
-           "✅ Верификация: #{target.verified ? 'Да' : 'Нет'}\n\n" \
+           "✅ Верификация: #{target.verified ? bot_t('profile.verified_yes') : bot_t('profile.verified_no')}\n\n" \
            "🎯 *Совместимость: #{compatibility[:percentage].round}%*\n" \
            "• Ниши: #{(compatibility[:details][:niche_match] * 100).round}%\n" \
            "• География: #{(compatibility[:details][:geo_match] * 100).round}%\n" \

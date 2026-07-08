@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 
+import WebFooter from '../../../components/web_footer'
+import { ru } from '../../../lib/i18n'
 import styles from './index.module.css'
 
 function formatMoney(value) {
@@ -40,50 +42,49 @@ export default function PartnersIndex({
   meta = {},
   empty_state: emptyState = {},
 }) {
+  const copy = ru.partners.index
+  const common = ru.common
   const hasPartners = partners.length > 0
 
   return (
     <div className={styles.page}>
-      <Head title="Collabix — каталог партнёров" />
+      <Head title={copy.title} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
           Collabix
         </Link>
         <nav className={styles.nav}>
-          <Link href="/">Главная</Link>
-          <Link href="/onboarding">Onboarding</Link>
-          <Link href="/game">Игра</Link>
-          <a href="#filters">Фильтры</a>
-          <a href="#results">Результаты</a>
+          <Link href="/">{common.home}</Link>
+          <Link href="/partners">{common.partners}</Link>
+          <Link href="/game">{common.game}</Link>
+          <Link href="/calculator">{common.calculator}</Link>
+          <a href="#telegram">{common.telegram}</a>
         </nav>
         <Link className={styles.primaryLink} href="/#telegram">
-          Telegram onboarding
+          {copy.telegram_cta}
         </Link>
       </header>
 
       <main className={styles.main}>
         <section className={styles.hero}>
           <div>
-            <p className={styles.kicker}>Discovery layer</p>
-            <h1>Каталог партнёров с фильтрами по нише, гео, бюджету и уровню.</h1>
-            <p className={styles.heroText}>
-              Это уже не заглушка: web-слой читает live backend, скрывает контакты до верификации и готовит карточки к
-              сравнению и ROI-оценке.
-            </p>
+            <p className={styles.kicker}>{copy.hero_kicker}</p>
+            <h1>{copy.hero_title}</h1>
+            <p className={styles.heroText}>{copy.hero_text}</p>
           </div>
 
           <div className={styles.heroPanel}>
             <div>
-              <span>Партнёров</span>
+              <span>{copy.summary[0]}</span>
               <strong>{meta.total_count ?? 0}</strong>
             </div>
             <div>
-              <span>Активные фильтры</span>
+              <span>{copy.summary[1]}</span>
               <strong>{Object.values(activeFilters).filter(Boolean).length}</strong>
             </div>
             <div>
-              <span>Страница</span>
+              <span>{copy.summary[2]}</span>
               <strong>{meta.current_page ?? 1}/{meta.total_pages ?? 1}</strong>
             </div>
           </div>
@@ -92,14 +93,14 @@ export default function PartnersIndex({
         <section className={styles.filters} id="filters">
           <form className={styles.filterForm} method="get">
             <label>
-              Поиск
-              <input type="text" name="q" placeholder="Компания, описание, услуга" defaultValue={activeFilters.q || ''} />
+              {copy.filters.search}
+              <input type="text" name="q" placeholder={copy.filters.search_placeholder} defaultValue={activeFilters.q || ''} />
             </label>
 
             <label>
-              Уровень
+              {copy.filters.level}
               <select name="level" defaultValue={activeFilters.level || ''}>
-                <option value="">Все уровни</option>
+                <option value="">{copy.filters.all_levels}</option>
                 {filters.levels?.map(([label, value]) => (
                   <option value={value} key={value}>
                     {label}
@@ -109,34 +110,34 @@ export default function PartnersIndex({
             </label>
 
             <label>
-              Бюджет от
+              {copy.filters.budget_from}
               <input type="number" name="budget_min" defaultValue={activeFilters.budget_min || ''} min="0" />
             </label>
 
             <label>
-              Бюджет до
+              {copy.filters.budget_to}
               <input type="number" name="budget_max" defaultValue={activeFilters.budget_max || ''} min="0" />
             </label>
 
             <div className={styles.multiSelect}>
-              <span>Ниши</span>
+              <span>{copy.filters.niches}</span>
               <div className={styles.checkGrid}>
                 {filters.niches?.slice(0, 8).map(([id, name]) => (
                   <label key={id} className={styles.checkChip}>
                     <input type="checkbox" name="niche_ids[]" value={id} defaultChecked={selected(activeFilters.niche_ids, id)} />
-                    {name}
+                    <span>{name}</span>
                   </label>
                 ))}
               </div>
             </div>
 
             <div className={styles.multiSelect}>
-              <span>Гео</span>
+              <span>{copy.filters.geo}</span>
               <div className={styles.checkGrid}>
                 {filters.locations?.slice(0, 8).map(([id, name]) => (
                   <label key={id} className={styles.checkChip}>
                     <input type="checkbox" name="location_ids[]" value={id} defaultChecked={selected(activeFilters.location_ids, id)} />
-                    {name}
+                    <span>{name}</span>
                   </label>
                 ))}
               </div>
@@ -144,10 +145,10 @@ export default function PartnersIndex({
 
             <div className={styles.actions}>
               <button className={styles.applyButton} type="submit">
-                Применить
+                {copy.filters.apply}
               </button>
               <Link className={styles.resetButton} href="/partners">
-                Сбросить
+                {copy.filters.reset}
               </Link>
             </div>
           </form>
@@ -156,8 +157,8 @@ export default function PartnersIndex({
         <section className={styles.results} id="results">
           <div className={styles.sectionHeader}>
             <div>
-              <h2>Результаты поиска</h2>
-              <p>{hasPartners ? 'Карточки можно открыть в отдельном профиле партнёра.' : emptyState.text}</p>
+              <h2>{copy.results.title}</h2>
+              <p>{hasPartners ? copy.results.empty_hint : emptyState.text}</p>
             </div>
           </div>
 
@@ -166,27 +167,30 @@ export default function PartnersIndex({
               {partners.map((partner) => (
                 <article className={styles.card} key={partner.id}>
                   <div className={styles.cardTop}>
-                    <div>
+                    <div className={styles.cardHeading}>
                       <p className={styles.cardLevel}>{partner.level_label}</p>
                       <h3>{partner.company_name}</h3>
                       <p>{partner.niche} · {partner.geo}</p>
                     </div>
+                  </div>
+
+                  <div className={styles.cardStatusRow}>
                     <span className={partner.verified ? styles.statusOpen : styles.statusClosed}>
-                      {partner.contact_policy?.title || (partner.verified ? 'Контакты открыты' : 'Контакты закрыты')}
+                      {partner.contact_policy?.title || (partner.verified ? copy.card.open : copy.card.closed)}
                     </span>
                   </div>
 
                   <div className={styles.cardStats}>
                     <div>
-                      <span>Бюджет</span>
+                      <span>{copy.card.budget}</span>
                       <strong>{partner.budget}</strong>
                     </div>
                     <div>
-                      <span>Рейтинг</span>
+                      <span>{copy.card.rating}</span>
                       <strong>{partner.rating}</strong>
                     </div>
                     <div>
-                      <span>Уровень</span>
+                      <span>{copy.card.level}</span>
                       <strong>{partner.level}</strong>
                     </div>
                   </div>
@@ -202,9 +206,9 @@ export default function PartnersIndex({
                     </div>
 
                     <div className={styles.kpiRow}>
-                      <span>Средний чек: {partner.kpi?.average_check || '—'}</span>
-                      <span>NPS: {partner.kpi?.nps_score || '—'}</span>
-                      <span>Цикл сделки: {partner.kpi?.deal_cycle_days || '—'}</span>
+                      <span>{copy.card.avg_check}: {partner.kpi?.average_check || '—'}</span>
+                      <span>{copy.card.nps}: {partner.kpi?.nps_score || '—'}</span>
+                      <span>{copy.card.deal_cycle}: {partner.kpi?.deal_cycle_days || '—'}</span>
                     </div>
                   </div>
 
@@ -214,7 +218,7 @@ export default function PartnersIndex({
                       <p>{partner.contact_policy?.text}</p>
                     </div>
                     <Link className={styles.detailLink} href={`/partners/${partner.id}`}>
-                      Открыть профиль
+                      {copy.results.open_profile}
                     </Link>
                   </div>
                 </article>
@@ -222,10 +226,10 @@ export default function PartnersIndex({
             </div>
           ) : (
             <div className={styles.emptyState}>
-              <h3>{emptyState.title}</h3>
-              <p>{emptyState.text}</p>
+              <h3>{copy.results.empty_title}</h3>
+              <p>{copy.results.empty_text}</p>
               <Link className={styles.primaryLink} href="/partners">
-                Сбросить фильтры
+                {copy.filters.reset}
               </Link>
             </div>
           )}
@@ -237,7 +241,7 @@ export default function PartnersIndex({
             href={`/partners${buildQuery(activeFilters, { page: Math.max((meta.current_page || 1) - 1, 1) })}`}
             preserveScroll
           >
-            ← Предыдущая
+            {copy.results.back_prev}
           </Link>
           <span>
             {meta.current_page || 1} / {meta.total_pages || 1}
@@ -247,9 +251,11 @@ export default function PartnersIndex({
             href={`/partners${buildQuery(activeFilters, { page: (meta.current_page || 1) + 1 })}`}
             preserveScroll
           >
-            Следующая →
+            {copy.results.back_next}
           </Link>
         </section>
+
+        <WebFooter />
       </main>
     </div>
   )

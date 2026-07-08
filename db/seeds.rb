@@ -120,6 +120,292 @@ child_niches_data.each do |n|
   Niche.find_or_create_by!(name: n[:name], level: n[:level], parent: n[:parent])
 end
 
+# Стартовые партнеры
+puts 'Creating partner profiles...'
+
+moscow = Location.find_by(name: 'Москва')
+spb = Location.find_by(name: 'Санкт-Петербург')
+krasnodar = Location.find_by(name: 'Краснодар')
+ekb = Location.find_by(name: 'Екатеринбург')
+novosibirsk = Location.find_by(name: 'Новосибирск')
+
+partner_seeds = [
+  {
+    company_name: 'WellFit Studio',
+    contact_email: 'hello@wellfit.studio',
+    password: 'password123',
+    level: :local,
+    partner_type: :owner,
+    verified: true,
+    active: true,
+    rating: 4.8,
+    collaboration_budget: 120_000,
+    website: 'https://wellfit.studio',
+    inn: '7701000001',
+    contact_phone: '+7 (999) 100-00-01',
+    telegram_username: '@wellfitstudio',
+    niche_names: ['Фитнес-тренер', 'Нутрициолог'],
+    location: moscow,
+    kpi: { average_check: 45_000, nps_score: 82, deal_cycle_days: 18, monthly_clients: 120, conversion_rate: 12.5 },
+    services: [
+      { name: 'Пробная тренировка', price_from: 2_500, price_to: 4_000, duration_days: 1 },
+      { name: 'Абонемент 8 занятий', price_from: 14_000, price_to: 18_000, duration_days: 30 }
+    ]
+  },
+  {
+    company_name: 'CitySmile Clinic',
+    contact_email: 'partner@citysmile.clinic',
+    password: 'password123',
+    level: :city,
+    partner_type: :marketing,
+    verified: true,
+    active: true,
+    rating: 4.6,
+    collaboration_budget: 180_000,
+    website: 'https://citysmile.clinic',
+    inn: '7802000002',
+    contact_phone: '+7 (999) 100-00-02',
+    telegram_username: '@citysmileclinic',
+    niche_names: ['Косметолог', 'Салон красоты'],
+    location: spb,
+    kpi: { average_check: 12_000, nps_score: 79, deal_cycle_days: 9, monthly_clients: 260, conversion_rate: 18.2 },
+    services: [
+      { name: 'Комплексная чистка', price_from: 7_000, price_to: 12_000, duration_days: 1 },
+      { name: 'Курс уходов', price_from: 28_000, price_to: 36_000, duration_days: 21 }
+    ]
+  },
+  {
+    company_name: 'EduWave School',
+    contact_email: 'hi@eduwave.school',
+    password: 'password123',
+    level: :city,
+    partner_type: :owner,
+    verified: true,
+    active: true,
+    rating: 4.7,
+    collaboration_budget: 95_000,
+    website: 'https://eduwave.school',
+    inn: '7703000003',
+    contact_phone: '+7 (999) 100-00-03',
+    telegram_username: '@eduwaveschool',
+    niche_names: ['Репетитор', 'Языковая школа', 'Онлайн-курсы'],
+    location: moscow,
+    kpi: { average_check: 22_000, nps_score: 86, deal_cycle_days: 14, monthly_clients: 160, conversion_rate: 16.4 },
+    services: [
+      { name: 'Мини-курс', price_from: 9_000, price_to: 15_000, duration_days: 14 },
+      { name: 'Корпоративное обучение', price_from: 45_000, price_to: 85_000, duration_days: 30 }
+    ]
+  },
+  {
+    company_name: 'TasteLab Cafe',
+    contact_email: 'team@tastelab.cafe',
+    password: 'password123',
+    level: :city,
+    partner_type: :owner,
+    verified: true,
+    active: true,
+    rating: 4.5,
+    collaboration_budget: 140_000,
+    website: 'https://tastelab.cafe',
+    inn: '2304000004',
+    contact_phone: '+7 (999) 100-00-04',
+    telegram_username: '@tastelabcafe',
+    niche_names: ['Кафе', 'Ресторан', 'Кофейня'],
+    location: krasnodar,
+    kpi: { average_check: 1_100, nps_score: 74, deal_cycle_days: 6, monthly_clients: 1450, conversion_rate: 22.1 },
+    services: [
+      { name: 'Кофе-брейк для мероприятий', price_from: 8_000, price_to: 18_000, duration_days: 1 },
+      { name: 'Кейтеринг', price_from: 35_000, price_to: 120_000, duration_days: 2 }
+    ]
+  },
+  {
+    company_name: 'CinemaPoint',
+    contact_email: 'booking@cinemapoint.ru',
+    password: 'password123',
+    level: :city,
+    partner_type: :marketing,
+    verified: true,
+    active: true,
+    rating: 4.4,
+    collaboration_budget: 200_000,
+    website: 'https://cinemapoint.ru',
+    inn: '6605000005',
+    contact_phone: '+7 (999) 100-00-05',
+    telegram_username: '@cinemapoint',
+    niche_names: ['Кинотеатр', 'Квест-комната', 'Боулинг'],
+    location: ekb,
+    kpi: { average_check: 850, nps_score: 71, deal_cycle_days: 4, monthly_clients: 3400, conversion_rate: 26.3 },
+    services: [
+      { name: 'Премьера для бренда', price_from: 40_000, price_to: 90_000, duration_days: 1 },
+      { name: 'Семейный показ', price_from: 22_000, price_to: 55_000, duration_days: 1 }
+    ]
+  },
+  {
+    company_name: 'FinFlow Consulting',
+    contact_email: 'hello@finflow.consulting',
+    password: 'password123',
+    level: :federal,
+    partner_type: :owner,
+    verified: true,
+    active: true,
+    rating: 4.9,
+    collaboration_budget: 260_000,
+    website: 'https://finflow.consulting',
+    inn: '7706000006',
+    contact_phone: '+7 (999) 100-00-06',
+    telegram_username: '@finflowconsulting',
+    niche_names: ['Банк', 'Страховая компания', 'Инвестиционный фонд'],
+    location: moscow,
+    kpi: { average_check: 185_000, nps_score: 88, deal_cycle_days: 28, monthly_clients: 42, conversion_rate: 9.4 },
+    services: [
+      { name: 'Финансовая стратегия', price_from: 120_000, price_to: 240_000, duration_days: 21 },
+      { name: 'Пакет для старта', price_from: 65_000, price_to: 110_000, duration_days: 10 }
+    ]
+  },
+  {
+    company_name: 'AeroShare',
+    contact_email: 'partners@aero-share.ru',
+    password: 'password123',
+    level: :federal,
+    partner_type: :marketing,
+    verified: true,
+    active: true,
+    rating: 4.3,
+    collaboration_budget: 300_000,
+    website: 'https://aero-share.ru',
+    inn: '7707000007',
+    contact_phone: '+7 (999) 100-00-07',
+    telegram_username: '@aeroshare',
+    niche_names: ['Авиакомпания', 'Каршеринг', 'Такси'],
+    location: moscow,
+    kpi: { average_check: 52_000, nps_score: 77, deal_cycle_days: 24, monthly_clients: 310, conversion_rate: 11.8 },
+    services: [
+      { name: 'Промо-партнерство', price_from: 150_000, price_to: 320_000, duration_days: 30 },
+      { name: 'Совместная кампания', price_from: 90_000, price_to: 180_000, duration_days: 14 }
+    ]
+  },
+  {
+    company_name: 'CloudPeak',
+    contact_email: 'contact@cloudpeak.io',
+    password: 'password123',
+    level: :global,
+    partner_type: :owner,
+    verified: true,
+    active: true,
+    rating: 4.9,
+    collaboration_budget: 500_000,
+    website: 'https://cloudpeak.io',
+    inn: '5408000008',
+    contact_phone: '+7 (999) 100-00-08',
+    telegram_username: '@cloudpeakio',
+    niche_names: ['IT-компания', 'Стартап', 'Маркетплейс'],
+    location: novosibirsk,
+    kpi: { average_check: 320_000, nps_score: 91, deal_cycle_days: 35, monthly_clients: 18, conversion_rate: 7.8 },
+    services: [
+      { name: 'Продуктовая разработка', price_from: 250_000, price_to: 800_000, duration_days: 45 },
+      { name: 'Запуск MVP', price_from: 180_000, price_to: 420_000, duration_days: 30 }
+    ]
+  },
+  {
+    company_name: 'StyleLoop',
+    contact_email: 'brand@styleloop.fashion',
+    password: 'password123',
+    level: :global,
+    partner_type: :marketing,
+    verified: true,
+    active: true,
+    rating: 4.6,
+    collaboration_budget: 220_000,
+    website: 'https://styleloop.fashion',
+    inn: '7810000009',
+    contact_phone: '+7 (999) 100-00-09',
+    telegram_username: '@styleloop',
+    niche_names: ['Бренд одежды', 'Стилист', 'Модельное агентство'],
+    location: spb,
+    kpi: { average_check: 58_000, nps_score: 84, deal_cycle_days: 20, monthly_clients: 84, conversion_rate: 13.2 },
+    services: [
+      { name: 'Капсульная коллекция', price_from: 140_000, price_to: 280_000, duration_days: 40 },
+      { name: 'Fashion-campaign', price_from: 80_000, price_to: 160_000, duration_days: 14 }
+    ]
+  },
+  {
+    company_name: 'CollabWorks Agency',
+    contact_email: 'studio@collabworks.agency',
+    password: 'password123',
+    level: :city,
+    partner_type: :marketing,
+    verified: true,
+    active: true,
+    rating: 4.7,
+    collaboration_budget: 150_000,
+    website: 'https://collabworks.agency',
+    inn: '2309000010',
+    contact_phone: '+7 (999) 100-00-10',
+    telegram_username: '@collabworks',
+    niche_names: ['Копирайтер', 'SMM-специалист', 'Веб-дизайнер'],
+    location: krasnodar,
+    kpi: { average_check: 36_000, nps_score: 89, deal_cycle_days: 12, monthly_clients: 38, conversion_rate: 15.7 },
+    services: [
+      { name: 'Контент-стратегия', price_from: 60_000, price_to: 110_000, duration_days: 10 },
+      { name: 'Запуск кросс-промо', price_from: 45_000, price_to: 95_000, duration_days: 7 }
+    ]
+  }
+]
+
+partner_seeds.each do |seed|
+  partner = Partner.find_or_create_by!(contact_email: seed[:contact_email]) do |record|
+    record.company_name = seed[:company_name]
+    record.password = seed[:password]
+    record.password_confirmation = seed[:password]
+    record.level = seed[:level]
+    record.partner_type = seed[:partner_type]
+    record.verified = seed[:verified]
+    record.active = seed[:active]
+    record.rating = seed[:rating]
+    record.collaboration_budget = seed[:collaboration_budget]
+    record.website = seed[:website]
+    record.inn = seed[:inn]
+    record.contact_phone = seed[:contact_phone]
+    record.telegram_username = seed[:telegram_username]
+    record.chips_count = 0
+    record.total_collaborations_count = 0
+    record.completed_collaborations_count = 0
+  end
+
+  seed[:niche_names].each_with_index do |niche_name, index|
+    niche = Niche.find_by(name: niche_name)
+    next unless niche
+
+    partner.partner_niches.find_or_create_by!(niche: niche) do |partner_niche|
+      partner_niche.primary = index.zero?
+    end
+  end
+
+  if seed[:location]
+    partner.partner_locations.find_or_create_by!(location: seed[:location]) do |partner_location|
+      partner_location.primary = true
+    end
+  end
+
+  partner.partner_kpis.find_or_create_by!(recorded_at: Time.current.beginning_of_day) do |kpi|
+    kpi.average_check = seed[:kpi][:average_check]
+    kpi.nps_score = seed[:kpi][:nps_score]
+    kpi.deal_cycle_days = seed[:kpi][:deal_cycle_days]
+    kpi.monthly_clients = seed[:kpi][:monthly_clients]
+    kpi.conversion_rate = seed[:kpi][:conversion_rate]
+  end
+
+  seed[:services].each do |service_seed|
+    partner.services.find_or_create_by!(name: service_seed[:name]) do |service|
+      service.niche = partner.primary_niche
+      service.price_from = service_seed[:price_from]
+      service.price_to = service_seed[:price_to]
+      service.duration_days = service_seed[:duration_days]
+      service.active = true
+    end
+  end
+end
+
 # Комплементарность ниш
 puts 'Creating niche complementarities...'
 

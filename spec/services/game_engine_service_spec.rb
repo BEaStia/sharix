@@ -22,6 +22,7 @@ RSpec.describe GameEngineService do
         expect(state[:current_turn][:seconds_left]).to eq(120)
         expect(state[:current_turn][:turn_ends_at]).to eq(Time.current + 120)
         expect(state[:session][:current_turn_started_at]).to eq(Time.current)
+        expect(state[:participants].first[:turn_order]).to eq(1)
       end
     end
   end

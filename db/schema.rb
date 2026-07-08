@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_08_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -132,6 +132,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
     t.index ["status"], name: "index_game_sessions_on_status"
   end
 
+  create_table "llm_usage_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "partner_id", null: false
+    t.string "provider", null: false
+    t.string "model"
+    t.string "status", null: false
+    t.integer "token_budget", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["partner_id", "created_at"], name: "index_llm_usage_events_on_partner_id_and_created_at"
+    t.index ["partner_id"], name: "index_llm_usage_events_on_partner_id"
+  end
+
   create_table "locations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.integer "location_type", default: 0, null: false
@@ -143,18 +155,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
     t.index ["location_type"], name: "index_locations_on_location_type"
     t.index ["name"], name: "index_locations_on_name"
     t.index ["parent_id"], name: "index_locations_on_parent_id"
-  end
-
-  create_table "llm_usage_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "partner_id", null: false
-    t.string "provider", null: false
-    t.string "model"
-    t.string "status", null: false
-    t.integer "token_budget", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["partner_id", "created_at"], name: "index_llm_usage_events_on_partner_id_and_created_at"
-    t.index ["partner_id"], name: "index_llm_usage_events_on_partner_id"
   end
 
   create_table "niche_complementarities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -180,6 +180,23 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
     t.index ["level"], name: "index_niches_on_level"
     t.index ["name"], name: "index_niches_on_name"
     t.index ["parent_id"], name: "index_niches_on_parent_id"
+  end
+
+  create_table "outbox_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "event_type", null: false
+    t.string "aggregate_type", null: false
+    t.uuid "aggregate_id", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts_count", default: 0, null: false
+    t.datetime "available_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "delivered_at"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["aggregate_type", "aggregate_id"], name: "index_outbox_events_on_aggregate_type_and_aggregate_id"
+    t.index ["event_type"], name: "index_outbox_events_on_event_type"
+    t.index ["status", "available_at"], name: "index_outbox_events_on_status_and_available_at"
   end
 
   create_table "partner_kpis", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -334,8 +351,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_06_000002) do
   add_foreign_key "game_participants", "game_sessions"
   add_foreign_key "game_participants", "partners"
   add_foreign_key "game_sessions", "partners", column: "moderator_id"
-  add_foreign_key "locations", "locations", column: "parent_id"
   add_foreign_key "llm_usage_events", "partners"
+  add_foreign_key "locations", "locations", column: "parent_id"
   add_foreign_key "niche_complementarities", "niches"
   add_foreign_key "niche_complementarities", "niches", column: "complementary_niche_id"
   add_foreign_key "niches", "niches", column: "parent_id"

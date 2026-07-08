@@ -2,6 +2,8 @@ import { Head, Link, router, useForm } from '@inertiajs/react'
 import { createConsumer } from '@rails/actioncable'
 import { useEffect, useMemo, useState } from 'react'
 
+import WebFooter from '../../../components/web_footer'
+import { ru } from '../../../lib/i18n'
 import styles from './show.module.css'
 
 function formatCountdown(totalSeconds) {
@@ -25,6 +27,19 @@ function updateArrayField(values, index, nextValue) {
   return next
 }
 
+function formatChipsCount(value, zeroText = 'Фишки появятся после первого раунда') {
+  if (!value) return zeroText
+  return `${value} фишек`
+}
+
+function formatTemplate(template, values = {}) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => (values[key] !== undefined ? String(values[key]) : `{${key}}`))
+}
+
+function humanValue(values, value) {
+  return values?.[value] || value || '—'
+}
+
 export default function GamesShow({
   room = null,
   current_partner: currentPartner = null,
@@ -32,6 +47,8 @@ export default function GamesShow({
   can_start: canStart = false,
   actions = {}
 }) {
+  const copy = ru.games.show
+  const common = ru.common
   const [roomState, setRoomState] = useState(room)
   const [banner, setBanner] = useState(null)
   const [now, setNow] = useState(Date.now())
@@ -210,19 +227,19 @@ export default function GamesShow({
 
   return (
     <div className={styles.page}>
-      <Head title={`Collabix game — ${roomState.name}`} />
+      <Head title={formatTemplate(copy.page_title, { name: roomState.name })} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/game">
-          ← Rooms
+          {common.back_to_rooms}
         </Link>
         <nav className={styles.nav}>
-          <Link href="/">Главная</Link>
-          <Link href="/partners">Каталог</Link>
-          <Link href="/onboarding">Onboarding</Link>
+          <Link href="/">{common.home}</Link>
+          <Link href="/partners">{common.partners}</Link>
+          <Link href="/onboarding">{common.onboarding}</Link>
         </nav>
         <Link className={styles.primaryLink} href="/game">
-          Back to rooms
+          {copy.room_list}
         </Link>
       </header>
 
@@ -235,38 +252,41 @@ export default function GamesShow({
 
         <div className={styles.statusBar}>
           <span className={styles.statusPill} data-status={socketStatus}>
-            websocket {socketStatus}
+            {socketStatus === 'connected'
+              ? copy.network_connected
+              : socketStatus === 'disconnected'
+                ? copy.network_disconnected
+                : socketStatus === 'rejected'
+                  ? copy.network_rejected
+                  : copy.network_connecting}
           </span>
           <button className={styles.secondaryButton} type="button" onClick={refreshRoomState}>
-            Resync room
+            {copy.refresh}
           </button>
         </div>
 
         <section className={styles.hero}>
           <div>
-            <p className={styles.kicker}>Game room</p>
+            <p className={styles.kicker}>{copy.hero_kicker}</p>
             <h1>{roomState.name}</h1>
-            <p className={styles.heroText}>
-              Это live-экран комнаты: голосование, финальный раунд и подпись договорённостей идут через backend и
-              обновляются без ручного refresh.
-            </p>
+            <p className={styles.heroText}>{copy.hero_text}</p>
           </div>
 
           <aside className={styles.metaCard}>
             <div>
-              <span>Join code</span>
+              <span>{copy.join_code}</span>
               <strong>{roomState.join_code}</strong>
             </div>
             <div>
-              <span>Status</span>
-              <strong>{roomState.status}</strong>
+              <span>{copy.status}</span>
+              <strong>{humanValue(copy.status_values, roomState.status)}</strong>
             </div>
             <div>
-              <span>Phase</span>
-              <strong>{roomState.phase || roomState.status}</strong>
+              <span>{copy.phase}</span>
+              <strong>{humanValue(copy.phase_values, roomState.phase || roomState.status)}</strong>
             </div>
             <div>
-              <span>Round</span>
+              <span>{copy.round}</span>
               <strong>
                 {roomState.current_round}/{roomState.max_rounds}
               </strong>
@@ -278,8 +298,8 @@ export default function GamesShow({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Participants</h2>
-                <p>Команда комнаты, порядок ходов и фишки подтягиваются с сервера.</p>
+                <h2>{copy.participants}</h2>
+                <p>{copy.participants_text}</p>
               </div>
             </div>
 
@@ -289,10 +309,17 @@ export default function GamesShow({
                   <div>
                     <strong>{participant.partner.company_name}</strong>
                     <p>
-                      position {participant.position} · level {participant.level} · chips {participant.chips}
+                      {copy.position} {participant.position} · {copy.level} {humanValue(common.level_values, participant.level)}
+                      {participant.chips
+                        ? ` · ${formatChipsCount(participant.chips, copy.participant_chips_live)}`
+                        : ` · ${copy.participant_chips_zero}`}
                     </p>
                   </div>
-                  <span>{participant.is_current_turn ? 'current turn' : `#${participant.turn_order}`}</span>
+                  <span>
+                    {participant.is_current_turn
+                      ? copy.current_turn_badge
+                      : formatTemplate(copy.turn_order, { order: participant.turn_order })}
+                  </span>
                 </div>
               ))}
             </div>
@@ -301,8 +328,8 @@ export default function GamesShow({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Current turn</h2>
-                <p>Таймер и переходы раунда уже живут в backend state machine.</p>
+                <h2>{copy.current_turn}</h2>
+                <p>{copy.current_turn_text}</p>
               </div>
             </div>
 
@@ -310,30 +337,28 @@ export default function GamesShow({
               <div className={styles.highlight}>
                 <strong>{currentTurn.company_name}</strong>
                 <p>
-                  position {currentTurn.position} · level {currentTurn.level}
+                  {copy.position} {currentTurn.position} · {copy.level} {humanValue(common.level_values, currentTurn.level)}
                 </p>
                 <div className={styles.timerRow}>
-                  <span>Time left</span>
+                  <span>{copy.time_left}</span>
                   <strong className={turnExpired ? styles.timerExpired : ''}>
                     {secondsLeft === null ? '—' : formatCountdown(secondsLeft)}
                   </strong>
                 </div>
                 <div className={styles.timerRow}>
-                  <span>Turn start</span>
+                  <span>{copy.turn_start}</span>
                   <strong>
                     {currentTurn.turn_started_at ? new Date(currentTurn.turn_started_at).toLocaleTimeString('ru-RU') : '—'}
                   </strong>
                 </div>
                 {turnExpired ? (
-                  <p className={styles.expiredNote}>
-                    Время хода истекло. Следующее действие должно прийти после серверного перехода.
-                  </p>
+                  <p className={styles.expiredNote}>{copy.turn_expired}</p>
                 ) : null}
               </div>
             ) : (
               <div className={styles.highlight}>
-                <strong>Нет активного хода</strong>
-                <p>Комната уже в voting / final phase либо ждёт старта.</p>
+                <strong>{copy.no_turn}</strong>
+                <p>{copy.no_turn_text}</p>
               </div>
             )}
 
@@ -345,16 +370,16 @@ export default function GamesShow({
                   onClick={() => joinForm.post(actions.join_path || '/game/join', { preserveScroll: true })}
                   disabled={joinForm.processing}
                 >
-                  {joinForm.processing ? 'Joining…' : 'Join room'}
+                  {joinForm.processing ? copy.joining : copy.join}
                 </button>
               ) : null}
               {canStart ? (
                 <div className={styles.note}>
-                  Модератор уже может стартовать игру. Здесь оставлен только live room shell и кнопка подключения.
+                  {copy.can_start_note}
                 </div>
               ) : null}
               <Link className={styles.secondaryLink} href="/game">
-                Open room list
+                {copy.room_list}
               </Link>
             </div>
           </article>
@@ -364,10 +389,10 @@ export default function GamesShow({
           <section className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Voting round</h2>
-                <p>Один голос на раунд. После последнего голоса сервер сам двигает круг дальше.</p>
+                <h2>{copy.voting.title}</h2>
+                <p>{copy.voting.text}</p>
               </div>
-              <span className={styles.pill}>live voting</span>
+              <span className={styles.pill}>{copy.voting.pill}</span>
             </div>
 
             <div className={styles.collaborationGrid}>
@@ -376,13 +401,13 @@ export default function GamesShow({
                   <article className={styles.collaborationCard} key={collaboration.id}>
                     <div className={styles.collaborationTopRow}>
                       <h3>{collaboration.title}</h3>
-                      <span>{collaboration.votes_count} votes</span>
+                      <span>{collaboration.votes_count} {copy.voting.votes}</span>
                     </div>
                     <p>{collaboration.description}</p>
                     <div className={styles.collabMeta}>
                       <span>{collaboration.initiator?.company_name}</span>
-                      <span>{collaboration.target?.company_name || 'No target yet'}</span>
-                      <span>ROI {collaboration.estimated_roi || '—'}</span>
+                      <span>{collaboration.target?.company_name || copy.voting.no_target}</span>
+                      <span>{copy.voting.roi} {collaboration.estimated_roi || '—'}</span>
                     </div>
                     <button
                       className={styles.voteButton}
@@ -390,12 +415,12 @@ export default function GamesShow({
                       disabled={votingCollaborationId !== null}
                       onClick={() => submitVote(collaboration.id)}
                     >
-                      {votingCollaborationId === collaboration.id ? 'Voting…' : 'Vote this idea'}
+                      {votingCollaborationId === collaboration.id ? copy.voting.voting : copy.voting.vote}
                     </button>
                   </article>
                 ))
               ) : (
-                <div className={styles.emptyState}>Пока нет коллабораций текущего раунда.</div>
+                <div className={styles.emptyState}>{copy.voting.empty}</div>
               )}
             </div>
           </section>
@@ -406,20 +431,20 @@ export default function GamesShow({
             <article className={styles.card}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <h2>Final collaboration offer</h2>
-                  <p>Здесь игрок фиксирует финальную договорённость с конкретным партнёром.</p>
+                  <h2>{copy.final.title}</h2>
+                  <p>{copy.final.text}</p>
                 </div>
-                <span className={styles.pill}>final round</span>
+                <span className={styles.pill}>{copy.final.pill}</span>
               </div>
 
               <div className={styles.formStack}>
                 <label className={styles.field}>
-                  <span>Partner</span>
+                  <span>{copy.final.partner}</span>
                   <select
                     value={finalForm.data.target_partner_id}
                     onChange={(event) => finalForm.setData('target_partner_id', event.target.value)}
                   >
-                    <option value="">Select a partner</option>
+                    <option value="">{copy.final.choose_partner}</option>
                     {participantOptions.map((participant) => (
                       <option key={participant.partner.id} value={participant.partner.id}>
                         {participant.partner.company_name}
@@ -429,36 +454,36 @@ export default function GamesShow({
                 </label>
 
                 <label className={styles.field}>
-                  <span>Offer title</span>
+                  <span>{copy.final.offer_title}</span>
                   <input
                     type="text"
                     value={finalForm.data.title}
                     onChange={(event) => finalForm.setData('title', event.target.value)}
-                    placeholder="Например: кросс-промо запуск на 2 недели"
+                    placeholder={copy.final.offer_placeholder}
                   />
                 </label>
 
                 <label className={styles.field}>
-                  <span>Description</span>
+                  <span>{copy.final.description}</span>
                   <textarea
                     rows={4}
                     value={finalForm.data.description}
                     onChange={(event) => finalForm.setData('description', event.target.value)}
-                    placeholder="Кратко опиши формат, каналы и ожидаемый эффект"
+                    placeholder={copy.final.description_placeholder}
                   />
                 </label>
 
                 <div className={styles.inlineGrid}>
                   {finalForm.data.hypotheses.map((hypothesis, index) => (
                     <label className={styles.field} key={`hypothesis-${index}`}>
-                      <span>Hypothesis {index + 1}</span>
+                      <span>{copy.final.hypothesis.replace('{index}', index + 1)}</span>
                       <input
                         type="text"
                         value={hypothesis}
                         onChange={(event) =>
                           finalForm.setData('hypotheses', updateArrayField(finalForm.data.hypotheses, index, event.target.value))
                         }
-                        placeholder={`Синергия ${index + 1}`}
+                        placeholder={formatTemplate(copy.final.hypothesis_placeholder, { index: index + 1 })}
                       />
                     </label>
                   ))}
@@ -470,7 +495,7 @@ export default function GamesShow({
                   onClick={submitFinalOffer}
                   disabled={finalForm.processing || !finalForm.data.target_partner_id || !finalForm.data.title}
                 >
-                  {finalForm.processing ? 'Submitting…' : 'Propose final collaboration'}
+                  {finalForm.processing ? copy.final.submitting : copy.final.submit}
                 </button>
               </div>
             </article>
@@ -478,19 +503,19 @@ export default function GamesShow({
             <article className={styles.card}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <h2>Sign agreement</h2>
-                  <p>Подписание работает только для коллабораций, где вы действительно участвуете.</p>
+                  <h2>{copy.final.agreement_title}</h2>
+                  <p>{copy.final.agreement_text}</p>
                 </div>
               </div>
 
               <div className={styles.formStack}>
                 <label className={styles.field}>
-                  <span>Collaboration</span>
+                  <span>{copy.final.collaboration}</span>
                   <select
                     value={agreementForm.data.collaboration_id}
                     onChange={(event) => agreementForm.setData('collaboration_id', event.target.value)}
                   >
-                    <option value="">Select a collaboration</option>
+                    <option value="">{copy.final.choose_collaboration}</option>
                     {signableCollaborations.map((collaboration) => (
                       <option key={collaboration.id} value={collaboration.id}>
                         {collaboration.title}
@@ -500,12 +525,12 @@ export default function GamesShow({
                 </label>
 
                 <label className={styles.field}>
-                  <span>Agreement text</span>
+                  <span>{copy.final.agreement_body}</span>
                   <textarea
                     rows={5}
                     value={agreementForm.data.agreement_text}
                     onChange={(event) => agreementForm.setData('agreement_text', event.target.value)}
-                    placeholder="Что именно стороны фиксируют и на каких условиях"
+                    placeholder={copy.final.agreement_placeholder}
                   />
                 </label>
 
@@ -515,7 +540,7 @@ export default function GamesShow({
                   onClick={submitAgreement}
                   disabled={agreementForm.processing || !agreementForm.data.collaboration_id || !agreementForm.data.agreement_text}
                 >
-                  {agreementForm.processing ? 'Signing…' : 'Sign agreement'}
+                  {agreementForm.processing ? copy.final.signing : copy.final.sign}
                 </button>
               </div>
 
@@ -528,7 +553,7 @@ export default function GamesShow({
                       <div className={styles.collabMeta}>
                         <span>{agreement.initiator?.company_name}</span>
                         <span>{agreement.target?.company_name}</span>
-                        <span>{agreement.estimated_roi || 'ROI —'}</span>
+                        <span>{agreement.estimated_roi || copy.final.roi}</span>
                       </div>
                     </article>
                   ))}
@@ -542,8 +567,8 @@ export default function GamesShow({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Leaderboard</h2>
-                <p>Фишки и позиции обновляются после каждого ходового события.</p>
+                <h2>{copy.leaderboard.title}</h2>
+                <p>{copy.leaderboard.text}</p>
               </div>
             </div>
 
@@ -551,13 +576,13 @@ export default function GamesShow({
               {roomState.leaderboard?.length > 0 ? (
                 roomState.leaderboard.map((entry, index) => (
                   <div className={styles.listRow} key={`${entry.partner_id}-${index}`}>
-                    <span>#{index + 1}</span>
+                    <span>{formatTemplate(copy.turn_order, { order: index + 1 })}</span>
                     <strong>{entry.company_name}</strong>
-                    <span>{entry.chips} chips</span>
+                    <span>{formatChipsCount(entry.chips, copy.leaderboard.chips_zero)}</span>
                   </div>
                 ))
               ) : (
-                <div className={styles.emptyState}>Нет данных leaderboard.</div>
+                <div className={styles.emptyState}>{copy.leaderboard.empty}</div>
               )}
             </div>
           </article>
@@ -565,40 +590,40 @@ export default function GamesShow({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Room state</h2>
-                <p>Полезно для reconnect и диагностики server-side state machine.</p>
+                <h2>{copy.state.title}</h2>
+                <p>{copy.state.text}</p>
               </div>
             </div>
 
             <div className={styles.stateGrid}>
               <div>
-                <span>Session id</span>
+                <span>{copy.state.session_id}</span>
                 <strong>{roomState.id}</strong>
               </div>
               <div>
-                <span>Started</span>
+                <span>{copy.state.started}</span>
                 <strong>{roomState.state?.started_at || '—'}</strong>
               </div>
               <div>
-                <span>Finished</span>
+                <span>{copy.state.finished}</span>
                 <strong>{roomState.state?.finished_at || '—'}</strong>
               </div>
               <div>
-                <span>Turn ends</span>
+                <span>{copy.state.turn_ends}</span>
                 <strong>
                   {currentTurn?.turn_ends_at ? new Date(currentTurn.turn_ends_at).toLocaleTimeString('ru-RU') : '—'}
                 </strong>
               </div>
               <div>
-                <span>Special cells</span>
+                <span>{copy.state.special_cells}</span>
                 <strong>{roomState.special_cells?.length || 0}</strong>
               </div>
               <div>
-                <span>My profile</span>
+                <span>{copy.state.my_profile}</span>
                 <strong>{currentPartner?.company_name || '—'}</strong>
               </div>
               <div>
-                <span>Blocked</span>
+                <span>{copy.state.blocked}</span>
                 <strong>{roomState.blocked_partner_ids?.length || 0}</strong>
               </div>
             </div>
@@ -607,16 +632,16 @@ export default function GamesShow({
               <div className={styles.moderatorControls}>
                 <div className={styles.sectionHeader}>
                   <div>
-                    <h2>Moderator controls</h2>
-                    <p>Kick, ban и force advance действуют только для модератора комнаты.</p>
+                    <h2>{copy.moderator.title}</h2>
+                    <p>{copy.moderator.text}</p>
                   </div>
-                  <span className={styles.pill}>moderator</span>
+                  <span className={styles.pill}>{copy.moderator.pill}</span>
                 </div>
 
                 <label className={styles.field}>
-                  <span>Participant</span>
+                  <span>{copy.moderator.participant}</span>
                   <select value={moderatorTargetId} onChange={(event) => setModeratorTargetId(event.target.value)}>
-                    <option value="">Select participant</option>
+                    <option value="">{copy.moderator.choose_participant}</option>
                     {(roomState.participants || [])
                       .filter((participant) => participant.partner?.id !== currentPartner?.id)
                       .map((participant) => (
@@ -634,7 +659,7 @@ export default function GamesShow({
                     onClick={() => moderateParticipant(actions.kick_path)}
                     disabled={!moderatorTargetId}
                   >
-                    Kick
+                    {copy.moderator.kick}
                   </button>
                   <button
                     className={styles.dangerButton}
@@ -642,10 +667,10 @@ export default function GamesShow({
                     onClick={() => moderateParticipant(actions.ban_path)}
                     disabled={!moderatorTargetId}
                   >
-                    Ban
+                    {copy.moderator.ban}
                   </button>
                   <button className={styles.primaryButton} type="button" onClick={forceAdvance}>
-                    Force advance
+                    {copy.moderator.advance}
                   </button>
                 </div>
               </div>
@@ -656,8 +681,8 @@ export default function GamesShow({
         <section className={styles.card}>
           <div className={styles.sectionHeader}>
             <div>
-              <h2>Round collaborations</h2>
-              <p>Snapshot текущего круга. После голосования список обновляется через ActionCable.</p>
+              <h2>{copy.round_collaborations.title}</h2>
+              <p>{copy.round_collaborations.text}</p>
             </div>
           </div>
 
@@ -667,22 +692,24 @@ export default function GamesShow({
                 <article className={styles.collaborationCard} key={collaboration.id}>
                   <div className={styles.collaborationTopRow}>
                     <h3>{collaboration.title}</h3>
-                    <span>{collaboration.votes_count} votes</span>
+                    <span>{collaboration.votes_count} {copy.round_collaborations.votes}</span>
                   </div>
                   <p>{collaboration.description}</p>
                   <div className={styles.collabMeta}>
                     <span>{collaboration.initiator?.company_name}</span>
-                    <span>{collaboration.target?.company_name || 'No target yet'}</span>
-                    <span>ROI {collaboration.estimated_roi || '—'}</span>
+                    <span>{collaboration.target?.company_name || copy.round_collaborations.no_target}</span>
+                    <span>{copy.round_collaborations.roi} {collaboration.estimated_roi || '—'}</span>
                   </div>
                 </article>
               ))
             ) : (
-              <div className={styles.emptyState}>Пока нет коллабораций текущего раунда.</div>
+              <div className={styles.emptyState}>{copy.round_collaborations.empty}</div>
             )}
           </div>
         </section>
       </main>
+
+      <WebFooter />
     </div>
   )
 }

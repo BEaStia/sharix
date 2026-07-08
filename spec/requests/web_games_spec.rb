@@ -20,7 +20,6 @@ RSpec.describe 'Web::Games' do
   describe 'GET /game' do
     before do
       moderator
-      joiner
     end
 
     it 'renders the room lobby' do
@@ -30,6 +29,7 @@ RSpec.describe 'Web::Games' do
       expect(inertia).to be_inertia_response
       expect(inertia).to render_component('web/games/index')
       expect(inertia.props['current_partner']['company_name']).to eq('Moderator Studio')
+      expect(inertia.props['room_options']['max_participants']).to eq([2, 4, 6])
     end
   end
 

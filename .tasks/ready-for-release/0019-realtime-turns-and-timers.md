@@ -31,7 +31,7 @@ article: ../../.articles/0019-realtime-turns-and-timers.md
 
 ## Dependencies
 
-[TASK-0017](../todo/0017-html5-game-with-websockets.md), [TASK-0005](../todo/0005-game-rules-conformance.md).
+[TASK-0017](../in-progress/0017-html5-game-with-websockets.md), [TASK-0005](../todo/0005-game-rules-conformance.md).
 
 ## Acceptance criteria
 

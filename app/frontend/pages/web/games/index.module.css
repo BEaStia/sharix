@@ -110,7 +110,7 @@
 
 .heroText,
 .sectionHeader p,
-.partnerCard p,
+.sectionNote,
 .roomRow p,
 .emptyState {
   color: var(--text-muted);
@@ -133,6 +133,10 @@
 
 .partnerCard span {
   color: var(--ink-muted);
+}
+
+.partnerCard p {
+  color: var(--text-strong);
 }
 
 .partnerCard strong {
@@ -173,6 +177,12 @@
 .form label {
   display: grid;
   gap: 8px;
+}
+
+.formHint {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.35;
 }
 
 .form input,
@@ -219,6 +229,7 @@
   padding: 14px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
 }
 
 @media (max-width: 1080px) {

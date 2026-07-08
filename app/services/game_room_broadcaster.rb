@@ -9,7 +9,18 @@ class GameRoomBroadcaster < ApplicationService
   end
 
   def call
-    ActionCable.server.broadcast(stream_name, payload)
+    event = OutboxEvent.create!(
+      event_type: 'game_room.broadcast',
+      aggregate_type: 'GameSession',
+      aggregate_id: @game_session.id,
+      payload: {
+        stream: stream_name,
+        **payload
+      }
+    )
+
+    OutboxEventProcessorJob.perform_later(event.id)
+    event
   end
 
   private

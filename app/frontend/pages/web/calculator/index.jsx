@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 
+import WebFooter from '../../../components/web_footer'
+import { ru } from '../../../lib/i18n'
 import styles from './index.module.css'
 
 function buildParams(selection = {}) {
@@ -19,60 +21,60 @@ export default function CalculatorIndex({
   roi = null,
   onboarding_steps: onboardingSteps = [],
 }) {
+  const copy = ru.calculator
+  const common = ru.common
+
   return (
     <div className={styles.page}>
-      <Head title="Collabix — калькулятор" />
+      <Head title={copy.title} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
           Collabix
         </Link>
         <nav className={styles.nav}>
-          <Link href="/">Главная</Link>
-          <Link href="/onboarding">Onboarding</Link>
-          <Link href="/partners">Каталог</Link>
-          <Link href="/game">Игра</Link>
-          <a href="#calculator">Калькулятор</a>
+          <Link href="/">{common.home}</Link>
+          <Link href="/partners">{common.partners}</Link>
+          <Link href="/game">{common.game}</Link>
+          <a href="#calculator">{common.calculator}</a>
+          <a href="#telegram">{common.telegram}</a>
         </nav>
         <Link className={styles.primaryLink} href="/#telegram">
-          Telegram onboarding
+          {common.onboarding} в Telegram
         </Link>
       </header>
 
       <main className={styles.main}>
         <section className={styles.hero}>
           <div>
-            <p className={styles.kicker}>Compatibility & ROI</p>
-            <h1>Выбирайте две компании и считайте совместимость и ROI без дублирования формул в клиенте.</h1>
-            <p className={styles.heroText}>
-              Веб-экран использует backend-сервисы расчёта, поэтому формулы остаются единой точкой правды для API,
-              Telegram и будущих сценариев.
-            </p>
+            <p className={styles.kicker}>{copy.hero_kicker}</p>
+            <h1>{copy.hero_title}</h1>
+            <p className={styles.heroText}>{copy.hero_text}</p>
           </div>
           <div className={styles.summaryPanel}>
             <div>
-              <span>Выбор 1</span>
+              <span>{copy.selection[0]}</span>
               <strong>{initiator?.company_name || '—'}</strong>
             </div>
             <div>
-              <span>Выбор 2</span>
+              <span>{copy.selection[1]}</span>
               <strong>{target?.company_name || '—'}</strong>
             </div>
             <div>
-              <span>Статус</span>
-              <strong>{compatibility ? 'Расчёт готов' : 'Выберите пару'}</strong>
+              <span>{copy.selection[2]}</span>
+              <strong>{compatibility ? copy.status_ready : copy.status_pick}</strong>
             </div>
           </div>
         </section>
 
         <section className={styles.grid} id="calculator">
           <article className={styles.card}>
-            <h2>Пара партнёров</h2>
+            <h2>{copy.pair}</h2>
             <form className={styles.form} method="get">
               <label>
-                Инициатор
+                {copy.initiator}
                 <select name="initiator_id" defaultValue={selection.initiator_id || ''}>
-                  <option value="">Выберите партнёра</option>
+                  <option value="">{copy.choose_partner}</option>
                   {partnerOptions.map((partner) => (
                     <option key={partner.id} value={partner.id}>
                       {partner.label} · {partner.level}
@@ -82,9 +84,9 @@ export default function CalculatorIndex({
               </label>
 
               <label>
-                Таргет-партнёр
+                {copy.target}
                 <select name="target_id" defaultValue={selection.target_id || ''}>
-                  <option value="">Выберите партнёра</option>
+                  <option value="">{copy.choose_partner}</option>
                   {partnerOptions.map((partner) => (
                     <option key={partner.id} value={partner.id}>
                       {partner.label} · {partner.level}
@@ -95,17 +97,17 @@ export default function CalculatorIndex({
 
               <div className={styles.actions}>
                 <button className={styles.applyButton} type="submit">
-                  Рассчитать
+                  {copy.calculate}
                 </button>
                 <Link className={styles.resetButton} href="/calculator">
-                  Сбросить
+                  {copy.reset}
                 </Link>
               </div>
             </form>
           </article>
 
           <article className={styles.card}>
-            <h2>Onboarding bridge</h2>
+            <h2>{copy.onboarding_bridge}</h2>
             <div className={styles.steps}>
               {onboardingSteps.map((step, index) => (
                 <div className={styles.step} key={step.title}>
@@ -122,69 +124,69 @@ export default function CalculatorIndex({
 
         <section className={styles.grid}>
           <article className={styles.card}>
-            <h2>Совместимость</h2>
+            <h2>{copy.compatibility.title}</h2>
             {compatibility ? (
               <>
                 <div className={styles.bigValue}>{Math.round(compatibility.percentage)}%</div>
                 <p className={styles.lead}>{compatibility.recommendation?.message}</p>
                 <div className={styles.breakdown}>
                   <div>
-                    <span>Niche</span>
+                    <span>{copy.compatibility.fields[0]}</span>
                     <strong>{compatibility.details?.niche_match}</strong>
                   </div>
                   <div>
-                    <span>Geo</span>
+                    <span>{copy.compatibility.fields[1]}</span>
                     <strong>{compatibility.details?.geo_match}</strong>
                   </div>
                   <div>
-                    <span>KPI</span>
+                    <span>{copy.compatibility.fields[2]}</span>
                     <strong>{compatibility.details?.kpi_match}</strong>
                   </div>
                   <div>
-                    <span>Services</span>
+                    <span>{copy.compatibility.fields[3]}</span>
                     <strong>{compatibility.details?.service_complementarity}</strong>
                   </div>
                 </div>
               </>
             ) : (
-              <p className={styles.emptyNote}>Выберите двух партнёров, чтобы увидеть score и рекомендации.</p>
+              <p className={styles.emptyNote}>{copy.compatibility.empty}</p>
             )}
           </article>
 
           <article className={styles.card}>
-            <h2>ROI</h2>
+            <h2>{copy.roi.title}</h2>
             {roi ? (
               <>
                 <div className={styles.bigValue}>{roi.roi}%</div>
                 <p className={styles.lead}>{roi.recommendation?.message}</p>
                 <div className={styles.breakdown}>
                   <div>
-                    <span>Выручка</span>
+                    <span>{copy.roi.fields[0]}</span>
                     <strong>{roi.projected_revenue}</strong>
                   </div>
                   <div>
-                    <span>Затраты</span>
+                    <span>{copy.roi.fields[1]}</span>
                     <strong>{roi.total_cost}</strong>
                   </div>
                   <div>
-                    <span>Чистая прибыль</span>
+                    <span>{copy.roi.fields[2]}</span>
                     <strong>{roi.net_profit}</strong>
                   </div>
                   <div>
-                    <span>Окупаемость</span>
+                    <span>{copy.roi.fields[3]}</span>
                     <strong>{roi.payback_estimate?.description || '—'}</strong>
                   </div>
                 </div>
               </>
             ) : (
-              <p className={styles.emptyNote}>ROI появится после выбора пары партнёров.</p>
+              <p className={styles.emptyNote}>{copy.roi.empty}</p>
             )}
           </article>
         </section>
 
         <section className={styles.grid}>
           <article className={styles.card}>
-            <h2>Инициатор</h2>
+            <h2>{copy.initiator}</h2>
             {initiator ? (
               <div className={styles.profile}>
                 <strong>{initiator.company_name}</strong>
@@ -193,7 +195,7 @@ export default function CalculatorIndex({
                 </p>
                 <div className={styles.tags}>
                   <span>{initiator.budget}</span>
-                  <span>{initiator.verified ? 'verified' : 'unverified'}</span>
+                  <span>{initiator.verified ? common.verified_yes : common.verified_no}</span>
                 </div>
                 <div className={styles.list}>
                   {initiator.services?.map((service) => (
@@ -205,12 +207,12 @@ export default function CalculatorIndex({
                 </div>
               </div>
             ) : (
-              <p className={styles.emptyNote}>Партнёр не выбран.</p>
+              <p className={styles.emptyNote}>{copy.partner_not_selected}</p>
             )}
           </article>
 
           <article className={styles.card}>
-            <h2>Таргет-партнёр</h2>
+            <h2>{copy.target}</h2>
             {target ? (
               <div className={styles.profile}>
                 <strong>{target.company_name}</strong>
@@ -219,7 +221,7 @@ export default function CalculatorIndex({
                 </p>
                 <div className={styles.tags}>
                   <span>{target.budget}</span>
-                  <span>{target.verified ? 'verified' : 'unverified'}</span>
+                  <span>{target.verified ? common.verified_yes : common.verified_no}</span>
                 </div>
                 <div className={styles.list}>
                   {target.services?.map((service) => (
@@ -231,10 +233,12 @@ export default function CalculatorIndex({
                 </div>
               </div>
             ) : (
-              <p className={styles.emptyNote}>Партнёр не выбран.</p>
+              <p className={styles.emptyNote}>{copy.partner_not_selected}</p>
             )}
           </article>
         </section>
+
+        <WebFooter />
       </main>
     </div>
   )

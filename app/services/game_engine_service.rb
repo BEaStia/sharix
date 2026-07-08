@@ -439,6 +439,7 @@ class GameEngineService < ApplicationService
         position: p.position,
         level: p.current_level,
         chips: p.chips,
+        turn_order: p.turn_order,
         is_current_turn: p.is_current_turn,
         has_extra_turn: p.has_extra_turn?
       }

@@ -1,6 +1,17 @@
 import { Head, Link, useForm } from '@inertiajs/react'
 
+import WebFooter from '../../../components/web_footer'
+import { ru } from '../../../lib/i18n'
 import styles from './index.module.css'
+
+function formatChipsCount(value, zeroText = '') {
+  if (!value) return zeroText
+  return `${value} фишек`
+}
+
+function humanValue(values, value) {
+  return values?.[value] || value || '—'
+}
 
 export default function GamesIndex({
   current_partner: currentPartner = null,
@@ -8,9 +19,11 @@ export default function GamesIndex({
   joinable_sessions: joinableSessions = [],
   recent_sessions: recentSessions = [],
 }) {
+  const copy = ru.games.index
+  const common = ru.common
   const createForm = useForm({
     game_session: {
-      name: 'Collabix room',
+      name: 'Комната Collabix',
       max_rounds: roomOptions.max_rounds?.[1] || 8,
       max_participants: roomOptions.max_participants?.[1] || 6
     },
@@ -26,49 +39,50 @@ export default function GamesIndex({
 
   return (
     <div className={styles.page}>
-      <Head title="Collabix — game rooms" />
+      <Head title={copy.title} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
           Collabix
         </Link>
         <nav className={styles.nav}>
-          <Link href="/">Главная</Link>
-          <Link href="/onboarding">Onboarding</Link>
-          <Link href="/partners">Каталог</Link>
-          <Link href="/calculator">Калькулятор</Link>
+          <Link href="/">{common.home}</Link>
+          <Link href="/partners">{common.partners}</Link>
+          <Link href="/game">{common.game}</Link>
+          <Link href="/calculator">{common.calculator}</Link>
+          <Link href="#telegram">{common.telegram}</Link>
         </nav>
         <Link className={styles.primaryLink} href="/game">
-          Refresh rooms
+          {copy.refresh}
         </Link>
       </header>
 
       <main className={styles.main}>
         <section className={styles.hero}>
           <div>
-            <p className={styles.kicker}>Game room</p>
-            <h1>Создайте комнату, войдите по коду и соберите участников в одном месте.</h1>
-            <p className={styles.heroText}>
-              Пока это REST-first shell, но уже с live-ready структурой: комнаты, участники, join code и стартовая
-              конфигурация готовы к websocket layer.
-            </p>
+            <p className={styles.kicker}>{copy.hero_kicker}</p>
+            <h1>{copy.hero_title}</h1>
+            <p className={styles.heroText}>{copy.hero_text}</p>
           </div>
 
           <aside className={styles.partnerCard}>
-            <span>Текущий профиль</span>
+              <span>{copy.current_profile}</span>
             {currentPartner ? (
               <>
                 <strong>{currentPartner.company_name}</strong>
                 <p>
-                  {currentPartner.level} · chips {currentPartner.chips_count}
+                  {humanValue(common.level_values, currentPartner.level)}
+                  {currentPartner.chips_count
+                    ? ` · ${formatChipsCount(currentPartner.chips_count)}`
+                    : ` · ${copy.chips_zero}`}
                 </p>
                 <div className={styles.partnerMeta}>
-                  <span>{currentPartner.verified ? 'verified' : 'unverified'}</span>
+                  <span>{currentPartner.verified ? common.verified_yes : common.verified_no}</span>
                   <span>{currentPartner.contact_email}</span>
                 </div>
               </>
             ) : (
-              <p>Профиль не найден. Сначала пройдите onboarding.</p>
+              <p>{copy.room_not_found}</p>
             )}
           </aside>
         </section>
@@ -77,8 +91,9 @@ export default function GamesIndex({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Создать комнату</h2>
-                <p>Модератор создаёт room и автоматически становится участником.</p>
+                <h2>{copy.create_room.title}</h2>
+                <p>{copy.create_room.text}</p>
+                <p className={styles.sectionNote}>{copy.create_room.room_size_note}</p>
               </div>
             </div>
 
@@ -90,7 +105,7 @@ export default function GamesIndex({
               }}
             >
               <label>
-                Название
+                {copy.create_room.name}
                 <input
                   value={createForm.data.game_session.name}
                   onChange={(event) =>
@@ -100,7 +115,7 @@ export default function GamesIndex({
               </label>
 
               <label>
-                Раундов
+                {copy.create_room.rounds}
                 <select
                   value={createForm.data.game_session.max_rounds}
                   onChange={(event) =>
@@ -119,7 +134,7 @@ export default function GamesIndex({
               </label>
 
               <label>
-                Макс. участников
+                {copy.create_room.participants}
                 <select
                   value={createForm.data.game_session.max_participants}
                   onChange={(event) =>
@@ -135,10 +150,11 @@ export default function GamesIndex({
                     </option>
                   ))}
                 </select>
+                <span className={styles.formHint}>{copy.create_room.participants_hint}</span>
               </label>
 
               <button className={styles.primaryButton} type="submit" disabled={createForm.processing}>
-                Создать room
+                {copy.create_room.submit}
               </button>
             </form>
           </article>
@@ -146,8 +162,8 @@ export default function GamesIndex({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Войти по коду</h2>
-                <p>Участник вставляет join code и попадает в существующую комнату.</p>
+                <h2>{copy.join_room.title}</h2>
+                <p>{copy.join_room.text}</p>
               </div>
             </div>
 
@@ -159,7 +175,7 @@ export default function GamesIndex({
               }}
             >
               <label>
-                Join code
+                {copy.join_room.code}
                 <input
                   value={joinForm.data.join.join_code}
                   onChange={(event) => joinForm.setData('join', { join_code: event.target.value })}
@@ -168,7 +184,7 @@ export default function GamesIndex({
               </label>
 
               <button className={styles.secondaryButton} type="submit" disabled={joinForm.processing}>
-                Присоединиться
+                {copy.join_room.submit}
               </button>
             </form>
           </article>
@@ -178,8 +194,8 @@ export default function GamesIndex({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Joinable rooms</h2>
-                <p>Комнаты, которые ещё ждут участников.</p>
+                <h2>{copy.available_rooms.title}</h2>
+                <p>{copy.available_rooms.text}</p>
               </div>
             </div>
 
@@ -192,10 +208,10 @@ export default function GamesIndex({
                       {session.join_code} · {session.participants_count}/{session.max_participants} · {session.status}
                     </p>
                   </div>
-                  <span>Open</span>
+                  <span>{copy.available_rooms.open}</span>
                 </Link>
               )) : (
-                <div className={styles.emptyState}>Нет доступных комнат. Создайте новую.</div>
+                <div className={styles.emptyState}>{copy.available_rooms.empty}</div>
               )}
             </div>
           </article>
@@ -203,8 +219,8 @@ export default function GamesIndex({
           <article className={styles.card}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2>Recent rooms</h2>
-                <p>Последние игровые комнаты для просмотра и быстрого входа.</p>
+                <h2>{copy.recent_rooms.title}</h2>
+                <p>{copy.recent_rooms.text}</p>
               </div>
             </div>
 
@@ -220,11 +236,13 @@ export default function GamesIndex({
                   <span>{session.status}</span>
                 </Link>
               )) : (
-                <div className={styles.emptyState}>Пока нет комнат.</div>
+                <div className={styles.emptyState}>{copy.recent_rooms.empty}</div>
               )}
             </div>
           </article>
         </section>
+
+        <WebFooter />
       </main>
     </div>
   )

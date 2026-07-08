@@ -38,15 +38,11 @@ class SendQuestContactsJob < ApplicationJob
   def build_contacts_message(quest_type, card_name, contacts)
     header = case quest_type
              when 'collaboration'
-               "🎉 *Квест выполнен!*\n\n" \
-               "Вы придумали коллаборацию с «#{card_name}».\n" \
-               "Вот контакты реальных партнеров из этой ниши:"
+               I18n.t('telegram_bot.quest.contacts.collaboration', card_name: card_name)
              when 'unconventional'
-               "🎉 *Квест выполнен!*\n\n" \
-               "Вы описали 3 гипотезы синергии с «#{card_name}».\n" \
-               "Вот контакты партнеров для реализации:"
+               I18n.t('telegram_bot.quest.contacts.unconventional', card_name: card_name)
              else
-               "🎉 *Квест выполнен!*\n\nВот ваши контакты:"
+               I18n.t('telegram_bot.quest.contacts.default')
              end
 
     text = "#{header}\n\n"
@@ -59,7 +55,7 @@ class SendQuestContactsJob < ApplicationJob
       text += "\n"
     end
 
-    text += "💡 Напишите им и предложите коллаборацию!"
+    text += I18n.t('telegram_bot.quest.contacts.footer')
     text
   end
 end
