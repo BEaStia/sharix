@@ -31,7 +31,7 @@ article: ../../.articles/0006-contract-templates.md
 
 ## Dependencies
 
-[TASK-0005](../in-progress/0005-game-rules-conformance.md); юридические тексты и способ подтверждения должны быть согласованы человеком.
+[TASK-0005](../ready-for-release/0005-game-rules-conformance.md); юридические тексты и способ подтверждения должны быть согласованы человеком.
 
 ## Acceptance criteria
 

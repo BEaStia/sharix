@@ -1,13 +1,13 @@
 ---
 id: TASK-0005
 title: Close game-rules conformance gaps
-status: in-progress
-phase: implementation
+status: ready-for-release
+phase: publication
 priority: P0
 owner: project-team
 created_at: 2026-07-01
 started_at: 2026-07-08
-finished_at: null
+finished_at: 2026-07-08
 last_activity_at: 2026-07-08
 blocked: false
 blocked_reason: null
@@ -54,7 +54,9 @@ article: ../../.articles/0005-game-rules-conformance.md
 
 ## Review and risks
 
-Согласовать с автором игры цифровые трактовки автоматической фишки и специальных клеток.
+Review пройден в `.reviews/TASK-0005/review-001.md`.
+
+Согласовать с автором игры цифровые трактовки автоматической фишки и специальных клеток. Текущая MVP-трактовка: фишка начисляется за каждый валидный голос, отдельного winner-бонуса при переходе раунда нет.
 
 ## Article
 

@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-08
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: TASK-0005; WIP = 1.
+- Active task: none; WIP = 0.
 
 ## Completed
 
@@ -16,11 +16,12 @@
 - TASK-0002 reviewed на commit `6741a146ca0d431257d99ee82601a0a76ddb00dc` и переведён в `ready-for-release`.
 - TASK-0011 reviewed на commit `2d348bcec68a5d6f52a41dcfd6749d60be549d80` и переведён в `ready-for-release`.
 - TASK-0017 reviewed на commit `06bf521` и переведён в `ready-for-release`; временная Playwright devDependency удалена перед закрытием.
+- TASK-0005 reviewed на commit `f9767943da4e6b49bca0ff37de3e234cc6aa6a28` и переведён в `ready-for-release`.
 
 ## In progress
 
-- TASK-0005 (`.tasks/in-progress/0005-game-rules-conformance.md`) активна.
-- В рамках TASK-0005 начато закрытие game-rules conformance:
+- Активной задачи нет.
+- В рамках закрытой TASK-0005 реализовано game-rules conformance:
   - добавлены invariant specs для 12 спецклеток, 5/2/7-минутных лимитов и seed-карточек;
   - убран лишний winner-бонус при переходе раунда, чтобы фишки начислялись ровно за голоса;
   - финальная договорённость переведена на двустороннее подтверждение через `agreement_confirmations`;
@@ -76,6 +77,7 @@
   - `rtk ruby scripts/check_docs.rb --all` — passed.
   - `rtk docker build -t collabix:task-0005 .` — passed.
   - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
+- Review TASK-0005: `.reviews/TASK-0005/review-001.md` — final review on `f976794` found no open P0/P1/P2/P3.
 
 ## Constraints and blockers
 
@@ -86,4 +88,4 @@
 
 ## Exact next action
 
-Продолжить TASK-0005: выполнить review текущего SHA, затем перенести задачу в `ready-for-release`, если P0/P1/P2 не обнаружены.
+Выбрать следующую WIP-задачу. Ближайшие кандидаты: TASK-0003 (partner discovery), TASK-0006 (contract templates), TASK-0023 (outbox expansion) или TASK-0013 (Rails support line).

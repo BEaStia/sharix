@@ -31,7 +31,7 @@ article: ../../.articles/0018-game-room-and-join-flow.md
 
 ## Dependencies
 
-[TASK-0017](../ready-for-release/0017-html5-game-with-websockets.md), [TASK-0005](../in-progress/0005-game-rules-conformance.md).
+[TASK-0017](../ready-for-release/0017-html5-game-with-websockets.md), [TASK-0005](../ready-for-release/0005-game-rules-conformance.md).
 
 ## Acceptance criteria
 

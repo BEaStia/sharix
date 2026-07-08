@@ -34,7 +34,7 @@ article: ../../.articles/0007-web-mvp.md
 
 ## Dependencies
 
-[TASK-0003](0003-complete-partner-discovery.md), [TASK-0005](../in-progress/0005-game-rules-conformance.md), архитектурное решение из [TASK-0012](0012-resolve-no-code-architecture.md).
+[TASK-0003](0003-complete-partner-discovery.md), [TASK-0005](../ready-for-release/0005-game-rules-conformance.md), архитектурное решение из [TASK-0012](0012-resolve-no-code-architecture.md).
 
 Подзадачи:
 - [TASK-0014](../ready-for-release/0014-inertia-web-foundation.md)

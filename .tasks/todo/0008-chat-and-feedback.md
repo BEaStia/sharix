@@ -31,7 +31,7 @@ article: ../../.articles/0008-chat-and-feedback.md
 
 ## Dependencies
 
-[TASK-0004](0004-verification-and-moderation.md), [TASK-0005](../in-progress/0005-game-rules-conformance.md).
+[TASK-0004](0004-verification-and-moderation.md), [TASK-0005](../ready-for-release/0005-game-rules-conformance.md).
 
 ## Acceptance criteria
 
