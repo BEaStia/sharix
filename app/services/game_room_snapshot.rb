@@ -61,7 +61,9 @@ class GameRoomSnapshot < ApplicationService
         company_name: collaboration.target.company_name
       },
       votes_count: collaboration.votes_count,
-      estimated_roi: collaboration.estimated_roi
+      estimated_roi: collaboration.estimated_roi,
+      agreement_signed: collaboration.agreement_signed,
+      agreement_confirmations: collaboration.agreement_confirmations
     }
   end
 
@@ -69,6 +71,7 @@ class GameRoomSnapshot < ApplicationService
     collaboration_payload(collaboration).merge(
       agreement_text: collaboration.agreement_text,
       agreement_signed: collaboration.agreement_signed,
+      agreement_confirmations: collaboration.agreement_confirmations,
       agreement_signed_at: collaboration.agreement_signed_at
     )
   end

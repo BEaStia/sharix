@@ -2,7 +2,7 @@
 
 - Updated: 2026-07-08
 - Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: none; WIP = 0.
+- Active task: TASK-0005; WIP = 1.
 
 ## Completed
 
@@ -19,7 +19,12 @@
 
 ## In progress
 
-- Активной задачи нет.
+- TASK-0005 (`.tasks/in-progress/0005-game-rules-conformance.md`) активна.
+- В рамках TASK-0005 начато закрытие game-rules conformance:
+  - добавлены invariant specs для 12 спецклеток, 5/2/7-минутных лимитов и seed-карточек;
+  - убран лишний winner-бонус при переходе раунда, чтобы фишки начислялись ровно за голоса;
+  - финальная договорённость переведена на двустороннее подтверждение через `agreement_confirmations`;
+  - seed special cards расширены до 12 строк, соответствующих 12 спецклеткам.
 - В рамках закрытой TASK-0017 добавлен первый outbox-инкремент для game-room WebSocket broadcasts:
   - `OutboxEvent` хранит durable side effect payload/status/attempts.
   - `OutboxEventProcessorJob` доставляет `game_room.broadcast` в ActionCable и помечает `delivered`/`failed`.
@@ -59,6 +64,18 @@
   - `rtk docker build -t collabix:task-0017 .` — passed.
   - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — passed.
 - Review TASK-0017: `.reviews/TASK-0017/review-001.md` — passed; открытых P0/P1/P2 нет.
+- В ходе TASK-0005:
+  - Red-check: targeted specs поймали отсутствие `fully_signed`, двойной winner-бонус и 10 special cards вместо 12.
+  - `RAILS_ENV=test rtk bundle exec rails db:migrate` — migrated `20260708000002`.
+  - Review remediation закрыла P1/P2 findings: cross-room agreement signing, double-award race, post-sign text mutation, invalid vote 500, pending confirmation visibility, outsider final proposal, and concurrent vote round advancement.
+  - `RAILS_ENV=test rtk bundle exec rspec spec/services/game_engine_service_spec.rb spec/requests/web_game_agreements_spec.rb spec/requests/api/v1/game_sessions_spec.rb` — 16 examples, 0 failures.
+  - `RAILS_ENV=test rtk bundle exec rspec` — 179 examples, 0 failures.
+  - `rtk bundle exec rubocop --cache false` — 181 files, no offenses.
+  - `rtk bundle exec brakeman` — only known weak EOLRails warning for Rails 7.2.3, tracked by TASK-0013.
+  - `rtk bundle exec vite build` — passed/skipped as up-to-date; production Vite build passed during Docker build.
+  - `rtk ruby scripts/check_docs.rb --all` — passed.
+  - `rtk docker build -t collabix:task-0005 .` — passed.
+  - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
 
 ## Constraints and blockers
 
@@ -69,4 +86,4 @@
 
 ## Exact next action
 
-Выбрать следующую WIP-задачу. Ближайшие кандидаты: TASK-0005 (game rules conformance), TASK-0023 (расширение outbox side effects) или TASK-0013 (Rails/Brakeman maintenance).
+Продолжить TASK-0005: выполнить review текущего SHA, затем перенести задачу в `ready-for-release`, если P0/P1/P2 не обнаружены.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_08_000001) do
+ActiveRecord::Schema[7.2].define(version: 2026_07_08_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -84,6 +84,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_08_000001) do
     t.datetime "updated_at", null: false
     t.boolean "agreement_signed", default: false
     t.datetime "agreement_signed_at"
+    t.jsonb "agreement_confirmations", default: {}, null: false
     t.index ["card_id"], name: "index_collaborations_on_card_id"
     t.index ["game_session_id", "round"], name: "index_collaborations_on_game_session_id_and_round"
     t.index ["game_session_id"], name: "index_collaborations_on_game_session_id"

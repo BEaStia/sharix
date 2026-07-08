@@ -206,42 +206,6 @@ RSpec.describe 'Web::Games' do
     end
   end
 
-  describe 'POST /game/:id/sign_agreement' do
-    let!(:session) do
-      game_session = create(:game_session, moderator: moderator)
-      game_session.add_participant(moderator)
-      game_session.add_participant(joiner)
-      game_session.update!(status: :finished, is_final_round: true, finished_at: Time.current)
-      game_session
-    end
-
-    let!(:collaboration) do
-      create(
-        :collaboration,
-        :proposed,
-        :with_hypotheses,
-        :in_game,
-        game_session: session,
-        initiator: moderator,
-        target: joiner,
-        round: 1
-      )
-    end
-
-    it 'signs the agreement and awards bonus chips' do
-      post "/game/#{session.id}/sign_agreement", params: {
-        partner_id: moderator.id,
-        collaboration_id: collaboration.id,
-        agreement_text: 'We agree to run the pilot and exchange leads.'
-      }
-
-      expect(response).to redirect_to("/game/#{session.id}?partner_id=#{moderator.id}")
-      expect(collaboration.reload.agreement_signed).to be(true)
-      expect(collaboration.agreement_text).to eq('We agree to run the pilot and exchange leads.')
-      expect(session.game_participants.find_by(partner: moderator).chips).to be > 0
-    end
-  end
-
   describe 'POST /game/:id/kick' do
     let!(:session) do
       game_session = create(:game_session, moderator: moderator)

@@ -72,6 +72,35 @@ class Collaboration < ApplicationRecord
     [initiator, target].compact
   end
 
+  def agreement_required_partner_ids
+    participants.map(&:id)
+  end
+
+  def agreement_confirmed_by?(partner)
+    agreement_confirmations.key?(partner.id)
+  end
+
+  def agreement_fully_confirmed?
+    required_ids = agreement_required_partner_ids
+    required_ids.size >= 2 && required_ids.all? { |partner_id| agreement_confirmations.key?(partner_id) }
+  end
+
+  def record_agreement_confirmation!(partner, text:)
+    raise ArgumentError, 'Partner is not part of this collaboration' unless participants.include?(partner)
+
+    confirmations = agreement_confirmations.merge(
+      partner.id => {
+        'partner_id' => partner.id,
+        'confirmed_at' => Time.current.iso8601
+      }
+    )
+
+    update!(
+      agreement_text: text.presence || agreement_text,
+      agreement_confirmations: confirmations
+    )
+  end
+
   def votes_count
     votes.count
   end

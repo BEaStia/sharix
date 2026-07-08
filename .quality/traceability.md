@@ -6,7 +6,7 @@
 | Воспроизводимый quality baseline | TASK-0001 verification | TASK-0002 | full RSpec + RuboCop + Brakeman + container smoke | not required | REVIEW-0002-001 | `.articles/0002-stabilize-quality-baseline.md` |
 | Поиск по нише, гео, бюджету, KPI и ценам | Product brief 3–4 | TASK-0003 | request/service specs + OpenAPI | pending | pending | `.articles/0003-complete-partner-discovery.md` |
 | Верификация и защита от злоупотреблений | Product brief 5, 8 | TASK-0004 | model/request/admin specs | pending | pending | `.articles/0004-verification-and-moderation.md` |
-| Полное соответствие механике игры | Product brief 6 | TASK-0005 | integration + seed invariants | pending | pending | `.articles/0005-game-rules-conformance.md` |
+| Полное соответствие механике игры | Product brief 6 | TASK-0005 | `spec/services/game_engine_service_spec.rb`, `spec/models/card_seed_invariant_spec.rb`, `spec/models/collaboration_vote_spec.rb`, `spec/requests/web_game_agreements_spec.rb`, `.quality/game-rules-state-transition-matrix.md` | pending | pending | `.articles/0005-game-rules-conformance.md` |
 | Шаблоны договоров и две стороны соглашения | Product brief 6, 9 | TASK-0006 | model/request/render specs | pending | pending | `.articles/0006-contract-templates.md` |
 | Пользовательский web MVP | Product brief 4 | TASK-0007 | e2e + responsive QA | pending | pending | `.articles/0007-web-mvp.md` |
 | Чат, советы и обратная связь | Product brief 1, 6 | TASK-0008 | auth/request/job specs | pending | pending | `.articles/0008-chat-and-feedback.md` |

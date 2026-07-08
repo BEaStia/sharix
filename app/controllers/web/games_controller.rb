@@ -139,15 +139,17 @@ module Web
 
         GameRoomBroadcaster.call(
           @game_session,
-          event: 'agreement_signed',
-          message: 'Договоренность подписана',
+          event: result[:fully_signed] ? 'agreement_signed' : 'agreement_confirmation_recorded',
+          message: result[:fully_signed] ? 'Договорённость подписана обеими сторонами' : 'Подтверждение договорённости сохранено',
           meta: {
             collaboration_id: result[:collaboration].id,
-            bonus_chips: result[:bonus_chips]
+            bonus_chips: result[:bonus_chips],
+            fully_signed: result[:fully_signed]
           }
         )
 
-        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: 'Договоренность подписана'
+        notice = result[:fully_signed] ? 'Договорённость подписана обеими сторонами' : 'Подтверждение сохранено. Ждём вторую сторону.'
+        redirect_to game_path(@game_session, partner_id: current_web_partner.id), notice: notice
       rescue GameEngineService::GameError => e
         redirect_to game_path(@game_session, partner_id: current_web_partner.id), alert: e.message
       end

@@ -151,18 +151,25 @@ class GameEngineService < ApplicationService
 
   # Голосование
   def vote!(collaboration_id:)
-    validate_can_vote!
+    vote = nil
+    round_transition = nil
 
-    collaboration = @game_session.collaborations.find(collaboration_id)
+    @game_session.with_lock do
+      validate_can_vote!
 
-    vote = @game_session.votes.create!(
-      voter: @current_partner,
-      collaboration: collaboration,
-      round: @game_session.current_round
-    )
+      collaboration = @game_session.collaborations.find(collaboration_id)
+      raise GameError, 'Нельзя голосовать за свою коллаборацию' if collaboration.initiator_id == @current_partner.id
 
-    # Проверяем, все ли проголосовали
-    round_transition = check_voting_complete
+      vote = @game_session.votes.create(
+        voter: @current_partner,
+        collaboration: collaboration,
+        round: @game_session.current_round
+      )
+      raise GameError, vote.errors.full_messages.to_sentence unless vote.persisted?
+
+      # Проверяем, все ли проголосовали
+      round_transition = check_voting_complete
+    end
 
     { vote: vote, round_transition: round_transition }
   end
@@ -173,11 +180,6 @@ class GameEngineService < ApplicationService
 
     # Определяем победителя раунда
     winner = @game_session.round_winner
-
-    if winner
-      initiator_participant = @game_session.game_participants.find_by(partner: winner.initiator)
-      initiator_participant&.add_chips!(1)
-    end
 
     if @game_session.current_round >= @game_session.max_rounds
       start_final_round!
@@ -203,8 +205,11 @@ class GameEngineService < ApplicationService
   # Финальный раунд - предложение коллабораций друг другу
   def propose_final_collaboration!(target_partner_id:, title:, description:, hypotheses: [])
     raise GameError, 'Не финальный раунд' unless @game_session.is_final_round?
+    raise GameError, 'Вы не участник этой комнаты' unless @game_session.partners.exists?(id: @current_partner.id)
 
-    target = Partner.find(target_partner_id)
+    target = @game_session.partners.find_by(id: target_partner_id)
+    raise GameError, 'Партнёр не участвует в этой комнате' unless target
+    raise GameError, 'Нельзя предложить финальную коллаборацию самому себе' if target.id == @current_partner.id
 
     collaboration = Collaboration.create!(
       initiator: @current_partner,
@@ -227,26 +232,54 @@ class GameEngineService < ApplicationService
   def sign_agreement!(collaboration_id:, agreement_text:)
     raise GameError, 'Не финальный раунд' unless @game_session.is_final_round?
 
-    collaboration = Collaboration.find(collaboration_id)
+    result = nil
 
-    unless collaboration.participants.include?(@current_partner)
-      raise GameError, 'Вы не участник этой коллаборации'
+    Collaboration.transaction do
+      collaboration = @game_session.collaborations.lock.find(collaboration_id)
+
+      unless collaboration.participants.include?(@current_partner)
+        raise GameError, 'Вы не участник этой коллаборации'
+      end
+
+      if collaboration.agreement_signed?
+        result = {
+          collaboration: collaboration,
+          bonus_chips: 0,
+          fully_signed: true
+        }
+        next
+      end
+
+      collaboration.record_agreement_confirmation!(@current_partner, text: agreement_text)
+      fully_signed = collaboration.reload.agreement_fully_confirmed?
+
+      unless fully_signed
+        result = {
+          collaboration: collaboration,
+          bonus_chips: 0,
+          fully_signed: false
+        }
+        next
+      end
+
+      collaboration.update!(
+        agreement_signed: true,
+        agreement_signed_at: Time.current
+      )
+
+      # Обе стороны получают бонусные фишки за подписание
+      collaboration.participants.each do |partner|
+        partner.add_chips!(2)
+        participant = @game_session.game_participants.find_by(partner: partner)
+        participant&.add_chips!(2)
+      end
+
+      result = { collaboration: collaboration.reload, bonus_chips: 2, fully_signed: true }
     end
 
-    collaboration.update!(
-      agreement_text: agreement_text,
-      agreement_signed: true,
-      agreement_signed_at: Time.current
-    )
-
-    # Обе стороны получают бонусные фишки за подписание
-    collaboration.participants.each do |partner|
-      partner.add_chips!(2)
-      participant = @game_session.game_participants.find_by(partner: partner)
-      participant&.add_chips!(2)
-    end
-
-    { collaboration: collaboration, bonus_chips: 2 }
+    result
+  rescue ActiveRecord::RecordNotFound
+    raise GameError, 'Коллаборация не найдена в этой комнате'
   end
 
   private

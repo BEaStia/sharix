@@ -214,12 +214,17 @@ module Api
               collaboration_id: params[:collaboration_id],
               agreement_text: params[:agreement_text]
             )
-            GameRoomBroadcaster.call(@session, event: 'agreement_signed', message: 'Договоренность подписана')
+            GameRoomBroadcaster.call(
+              @session,
+              event: result[:fully_signed] ? 'agreement_signed' : 'agreement_confirmation_recorded',
+              message: result[:fully_signed] ? 'Договорённость подписана обеими сторонами' : 'Подтверждение договорённости сохранено'
+            )
 
             render json: {
               data: agreement_json(result[:collaboration]),
               bonus_chips: result[:bonus_chips],
-              message: 'Договоренность подписана!'
+              fully_signed: result[:fully_signed],
+              message: result[:fully_signed] ? 'Договоренность подписана!' : 'Подтверждение сохранено'
             }
           rescue GameEngineService::GameError => e
             render json: { error: e.message }, status: :unprocessable_entity
@@ -300,7 +305,9 @@ module Api
             initiator: partner_summary(collaboration.initiator),
             target: partner_summary(collaboration.target),
             votes_count: collaboration.votes_count,
-            estimated_roi: collaboration.estimated_roi
+            estimated_roi: collaboration.estimated_roi,
+            agreement_signed: collaboration.agreement_signed,
+            agreement_confirmations: collaboration.agreement_confirmations
           }
         end
 
@@ -313,6 +320,7 @@ module Api
             target: partner_summary(collaboration.target),
             agreement_text: collaboration.agreement_text,
             agreement_signed: collaboration.agreement_signed,
+            agreement_confirmations: collaboration.agreement_confirmations,
             agreement_signed_at: collaboration.agreement_signed_at,
             estimated_roi: collaboration.estimated_roi
           }

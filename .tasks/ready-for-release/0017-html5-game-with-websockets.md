@@ -34,7 +34,7 @@ article: ../../.articles/0017-html5-game-websockets.md
 
 ## Dependencies
 
-[TASK-0005](../todo/0005-game-rules-conformance.md), [TASK-0008](../todo/0008-chat-and-feedback.md), [TASK-0014](../ready-for-release/0014-inertia-web-foundation.md).
+[TASK-0005](../in-progress/0005-game-rules-conformance.md), [TASK-0008](../todo/0008-chat-and-feedback.md), [TASK-0014](../ready-for-release/0014-inertia-web-foundation.md).
 
 ## Acceptance criteria
 
