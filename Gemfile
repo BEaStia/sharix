@@ -18,7 +18,7 @@ gem "devise", "~> 4.9"
 gem "devise-jwt", "~> 0.11"
 
 # Admin Panel
-gem "activeadmin", "~> 3.2"
+gem "activeadmin", "~> 3.5"
 gem "sassc-rails" # Required for ActiveAdmin
 
 # API Documentation
