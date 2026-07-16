@@ -14,7 +14,7 @@ gem "oj", "~> 3.16"
 gem "rack-cors", "~> 2.0"
 
 # Authentication
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 gem "devise-jwt", "~> 0.11"
 
 # Admin Panel
