@@ -52,7 +52,7 @@ group :development, :test do
   # Rubocop
   gem "rubocop", "~> 1.59", require: false
   gem "rubocop-rails", "~> 2.23", require: false
-  gem "rubocop-rspec", "~> 2.25", require: false
+  gem "rubocop-rspec", "~> 3.10", require: false
 
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"
   gem "brakeman", require: false
