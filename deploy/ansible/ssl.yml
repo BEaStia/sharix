@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook ssl.yml
 #
-- name: Collabix — SSL Setup
-  hosts: collabix
+- name: Sharix — SSL Setup
+  hosts: sharix
   become: yes
 
   roles:

@@ -5,8 +5,8 @@
 # The service is intentionally dormant unless the endpoint and API key are configured.
 # It returns structured suggestions for quest copy and keeps deterministic fallbacks in the caller.
 class LlmIdeationService < ApplicationService
-  DEFAULT_MAX_TOKENS = 500
-  MAX_TEXT_LENGTH = 500
+  DEFAULT_MAX_TOKENS = 1200
+  MAX_TEXT_LENGTH = 900
   OUTPUT_KEYS = %i[
     collaboration_hint conversation_starters hypotheses_template moderator_hints match_explanation
   ].freeze
@@ -42,7 +42,13 @@ class LlmIdeationService < ApplicationService
     instrument(:success)
     validated
   rescue StandardError => e
-    fallback(:provider_error, error_class: e.class.name, usage_event: usage_event)
+    fallback(
+      :provider_error,
+      error_class: e.class.name,
+      error_message: e.message,
+      error_diagnostics: e.respond_to?(:diagnostics) ? e.diagnostics : nil,
+      usage_event: usage_event
+    )
   end
 
   private
@@ -52,15 +58,15 @@ class LlmIdeationService < ApplicationService
   end
 
   def temperature
-    ENV.fetch('COLLABIX_LLM_TEMPERATURE', '0.3').to_f.clamp(0.0, 1.0)
+    ENV.fetch('SHARIX_LLM_TEMPERATURE', '0.3').to_f.clamp(0.0, 1.0)
   end
 
   def max_tokens
-    ENV.fetch('COLLABIX_LLM_MAX_TOKENS', DEFAULT_MAX_TOKENS).to_i.clamp(100, 800)
+    ENV.fetch('SHARIX_LLM_MAX_TOKENS', DEFAULT_MAX_TOKENS).to_i.clamp(100, 2_000)
   end
 
   def daily_request_limit
-    ENV.fetch('COLLABIX_LLM_DAILY_REQUEST_LIMIT', 20).to_i.clamp(1, 500)
+    ENV.fetch('SHARIX_LLM_DAILY_REQUEST_LIMIT', 20).to_i.clamp(1, 500)
   end
 
   def reserve_budget
@@ -81,8 +87,9 @@ class LlmIdeationService < ApplicationService
 
   def system_prompt
     <<~TEXT.strip
-      Ты помощник для продукта Collabix. Верни только JSON без markdown.
-      Нужны короткие, практичные и безопасные подсказки для бизнес-игры.
+      Ты помощник для продукта Sharix. Верни только JSON без markdown.
+      Нужны готовые, яркие, но реалистичные идеи коллабораций для бизнес-игры.
+      Не давай общие советы. Придумай конкретную концепцию, которую игрок может презентовать за 1 минуту.
       Не придумывай факты о компаниях и не запрашивай персональные данные, секреты или доступы.
     TEXT
   end
@@ -100,13 +107,20 @@ class LlmIdeationService < ApplicationService
 
     <<~TEXT.strip
       Сгенерируй JSON с ключами:
-      - collaboration_hint: string
-      - conversation_starters: array of 2-4 short strings
-      - hypotheses_template: array of exactly 3 objects with title and hint
-      - moderator_hints: array of 1-3 short strings
-      - match_explanation: string
+      - collaboration_hint: string до 800 символов. Это НЕ совет, а готовая идея коллаборации:
+        название концепции + что именно делают вместе + оффер для клиентов + формат пилота + измеримая метрика.
+      - conversation_starters: array of 2-4 short strings. Конкретные вопросы, с которых игрок начнёт переговоры.
+      - hypotheses_template: array of exactly 3 objects with title and hint:
+        1) Синергия, 2) Пилот, 3) Метрика. Без общих фраз.
+      - moderator_hints: array of 1-3 short strings. Как модератору усилить идею.
+      - match_explanation: string до 600 символов. Почему эта связка может сработать.
 
-      Содержимое должно помогать игроку быстро придумать коллаборацию.
+      Требования к идее:
+      - использовать нишу игрока, гео и карточку;
+      - быть неожиданной, но выполнимой за 7-14 дней;
+      - избегать формулировок вроде "найдите партнёра", "сфокусируйтесь", "обсудите";
+      - писать так, будто игрок уже презентует идею за столом.
+
       #{parts.join("\n")}
     TEXT
   end
@@ -168,15 +182,34 @@ class LlmIdeationService < ApplicationService
     end
   end
 
-  def fallback(reason, error_class: nil, usage_event: nil)
+  def fallback(reason, error_class: nil, error_message: nil, error_diagnostics: nil, usage_event: nil)
     usage_event&.update(status: reason.to_s) if LlmUsageEvent::STATUSES.include?(reason.to_s)
+    log_fallback(reason, error_class: error_class, error_message: error_message, error_diagnostics: error_diagnostics, usage_event: usage_event)
     instrument(:fallback, reason: reason, error_class: error_class)
     {}
   end
 
+  def log_fallback(reason, error_class: nil, error_message: nil, error_diagnostics: nil, usage_event: nil)
+    return unless reason == :provider_error
+
+    Rails.logger.warn(
+      {
+        event: 'llm.ideation.provider_error',
+        partner_id: @partner.id,
+        usage_event_id: usage_event&.id,
+        provider: @provider.class.name,
+        model: @provider.respond_to?(:model) ? @provider.model : nil,
+        quest_type: @quest_type,
+        error_class: error_class,
+        error_message: sanitize_log_text(error_message),
+        diagnostics: sanitize_log_payload(error_diagnostics)
+      }.compact.to_json
+    )
+  end
+
   def instrument(status, reason: nil, error_class: nil)
     ActiveSupport::Notifications.instrument(
-      'llm.ideation.collabix',
+      'llm.ideation.sharix',
       status: status,
       reason: reason,
       error_class: error_class,
@@ -184,5 +217,26 @@ class LlmIdeationService < ApplicationService
       model: @provider.respond_to?(:model) ? @provider.model : nil,
       quest_type: @quest_type
     )
+  end
+
+  def sanitize_log_payload(payload)
+    case payload
+    when Hash
+      payload.transform_values { |value| sanitize_log_payload(value) }
+    when Array
+      payload.map { |value| sanitize_log_payload(value) }
+    when String
+      sanitize_log_text(payload)
+    else
+      payload
+    end
+  end
+
+  def sanitize_log_text(value)
+    value.to_s
+         .gsub(%r{Bearer\s+[A-Za-z0-9._~+\-/]+=*}i, 'Bearer [FILTERED]')
+         .gsub(/sk-[A-Za-z0-9._~+-]+/i, '[FILTERED_KEY]')
+         .squish
+         .first(500)
   end
 end

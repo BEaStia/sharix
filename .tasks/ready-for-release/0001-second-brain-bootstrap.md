@@ -20,7 +20,7 @@ article: ../../.articles/0001-second-brain-bootstrap.md
 
 ## Goal
 
-Перенести в Collabix проверяемый repository-local workflow из legal-raggy, адаптировав команды и аудит к Ruby/Rails.
+Перенести в Sharix проверяемый repository-local workflow из legal-raggy, адаптировав команды и аудит к Ruby/Rails.
 
 ## Scope
 

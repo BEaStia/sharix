@@ -22,7 +22,7 @@ export default function PartnerShow({
 
   return (
     <div className={styles.page}>
-      <Head title={`${partner.company_name} — Collabix`} />
+      <Head title={`${partner.company_name} — Sharix`} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/partners">

@@ -52,7 +52,7 @@ export default function PartnersIndex({
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
-          Collabix
+          Sharix
         </Link>
         <nav className={styles.nav}>
           <Link href="/">{common.home}</Link>

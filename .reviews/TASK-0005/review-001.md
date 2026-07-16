@@ -22,8 +22,8 @@ Implementation commit: `f976794`.
 - `rtk bundle exec brakeman` — новых application warnings нет; weak EOLRails warning для Rails 7.2.3 принят через TASK-0013.
 - `rtk bundle exec vite build` — passed/skipped as up-to-date; production Vite build passed during Docker build.
 - `rtk ruby scripts/check_docs.rb --all` — passed.
-- `rtk docker build -t collabix:task-0005 .` — passed.
-- `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
+- `rtk docker build -t sharix:task-0005 .` — passed.
+- `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
 
 ## Findings
 

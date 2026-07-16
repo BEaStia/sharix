@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook rollback.yml -e "rollback_commit=abc123"
 #
-- name: Collabix — Rollback
-  hosts: collabix
+- name: Sharix — Rollback
+  hosts: sharix
   become: yes
 
   vars_prompt:

@@ -55,6 +55,7 @@
 .secondaryLink,
 .primaryButton,
 .voteButton,
+.aiButton,
 .dangerButton {
   display: inline-flex;
   align-items: center;
@@ -70,6 +71,13 @@
   background: var(--accent);
   color: #06140f;
   font-weight: 700;
+}
+
+.aiButton {
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(111, 240, 182, 0.14));
+  color: #f5f3ff;
+  font-weight: 800;
 }
 
 .dangerButton {
@@ -285,6 +293,56 @@
   margin-top: 16px;
 }
 
+.assistantBox {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  background:
+    radial-gradient(circle at top left, rgba(168, 85, 247, 0.22), transparent 34%),
+    rgba(255, 255, 255, 0.05);
+}
+
+.assistantTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.assistantTopRow span {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: #ddd6fe;
+  background: rgba(168, 85, 247, 0.18);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.assistantTopRow span[data-assisted='false'] {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.assistantBox p,
+.assistantBox ul {
+  margin: 12px 0 0;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.assistantBox .assistantMeta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.assistantBox ul {
+  padding-left: 18px;
+  color: var(--text-muted);
+}
+
 .stateGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -441,6 +499,7 @@
   .listRow,
   .sectionHeader,
   .collaborationTopRow,
+  .assistantTopRow,
   .statusBar {
     flex-direction: column;
     align-items: start;

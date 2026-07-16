@@ -2,14 +2,14 @@
 set -e
 
 # =============================================
-# Collabix Quick Deploy
+# Sharix Quick Deploy
 # Один скрипт для полного деплоя с нуля
 # =============================================
 
 SERVER_IP="${1:-93.152.217.88}"
 DOMAIN="clb.igor-pavlov.ru"
 
-echo "🚀 Collabix Quick Deploy"
+echo "🚀 Sharix Quick Deploy"
 echo "========================"
 echo "Server: $SERVER_IP"
 echo "Domain: $DOMAIN"
@@ -23,7 +23,7 @@ if [ "$(hostname -I | awk '{print $1}')" != "$SERVER_IP" ]; then
     echo "  ssh root@$SERVER_IP"
     echo ""
     echo "Затем запустите:"
-    echo "  curl -sSL https://raw.githubusercontent.com/your-repo/collabix/main/deploy/scripts/quick-deploy.sh | bash"
+    echo "  curl -sSL https://raw.githubusercontent.com/your-repo/sharix/main/deploy/scripts/quick-deploy.sh | bash"
     exit 1
 fi
 
@@ -46,14 +46,14 @@ ufw allow https
 ufw --force enable
 
 echo "📁 Шаг 4: Подготовка директорий..."
-mkdir -p /opt/collabix
-cd /opt/collabix
+mkdir -p /opt/sharix
+cd /opt/sharix
 
 echo "📥 Шаг 5: Клонирование репозитория..."
 if [ -d ".git" ]; then
     git pull origin main
 else
-    git clone https://github.com/your-username/collabix.git .
+    git clone https://github.com/your-username/sharix.git .
 fi
 
 echo "⚙️ Шаг 6: Настройка окружения..."
@@ -80,7 +80,7 @@ echo "🔐 Шаг 7: Получение SSL сертификата..."
 chmod +x scripts/*.sh
 
 # Временная конфигурация без SSL
-cp nginx/sites/collabix-initial.conf nginx/sites/collabix.conf
+cp nginx/sites/sharix-initial.conf nginx/sites/sharix.conf
 
 # Запускаем сервисы
 docker compose up -d db redis
@@ -102,7 +102,7 @@ docker compose run --rm certbot certonly \
     -d api.$DOMAIN
 
 # Включаем полную конфигурацию
-cp nginx/sites/collabix.conf.ssl nginx/sites/collabix.conf 2>/dev/null || true
+cp nginx/sites/sharix.conf.ssl nginx/sites/sharix.conf 2>/dev/null || true
 
 echo "🗄️ Шаг 8: Настройка базы данных..."
 docker compose restart nginx

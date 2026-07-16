@@ -23,6 +23,8 @@ RSpec.describe 'Web game assistant' do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to include(
       'llm_assisted' => true,
+      'source' => 'llm',
+      'fallback_reason' => nil,
       'hint' => 'Запустите недельный пилот и измерьте число заявок.'
     )
   end
@@ -34,6 +36,8 @@ RSpec.describe 'Web game assistant' do
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body['llm_assisted']).to be(false)
+    expect(response.parsed_body['source']).to eq('fallback')
+    expect(response.parsed_body['fallback_reason']).to eq('llm_consent_missing')
     expect(response.parsed_body['hint']).to include('пилот')
   end
 

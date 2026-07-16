@@ -10,11 +10,11 @@ EMAIL="admin@igor-pavlov.ru"  # Замените на ваш email
 
 echo "🔐 Получаем SSL сертификат для $DOMAIN..."
 
-cd /opt/collabix/deploy
+cd /opt/sharix/deploy
 
 # Используем начальную конфигурацию nginx без SSL
 echo "📝 Настраиваем nginx без SSL..."
-cp nginx/sites/collabix-initial.conf nginx/sites/collabix.conf
+cp nginx/sites/sharix-initial.conf nginx/sites/sharix.conf
 
 # Запускаем nginx
 echo "🚀 Запускаем nginx..."
@@ -39,7 +39,7 @@ if [ -f "certbot/conf/live/$DOMAIN/fullchain.pem" ]; then
     
     # Восстанавливаем полную конфигурацию с SSL
     echo "🔄 Включаем SSL конфигурацию..."
-    cat > nginx/sites/collabix.conf << 'NGINX_CONF'
+    cat > nginx/sites/sharix.conf << 'NGINX_CONF'
 # Upstream для Rails приложения
 upstream rails_app {
     server app:3000;

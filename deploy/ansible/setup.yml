@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook setup.yml
 #
-- name: Collabix — Initial Server Setup
-  hosts: collabix
+- name: Sharix — Initial Server Setup
+  hosts: sharix
   become: yes
 
   roles:

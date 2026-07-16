@@ -20,8 +20,8 @@ rtk bundle exec rubocop --cache false
 rtk bundle exec brakeman
 rtk bundle exec vite build
 rtk ruby scripts/check_docs.rb --all
-rtk docker build -t collabix:task-0017 .
-rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"
+rtk docker build -t sharix:task-0017 .
+rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"
 ```
 
 Фактический результат: RSpec — 165 examples, 0 failures; RuboCop — no offenses; Vite build — passed; docs audit — passed; Docker image build и runtime smoke — passed. Brakeman остался с одним известным weak EOLRails warning для Rails 7.2.3, уже вынесенным в TASK-0013.

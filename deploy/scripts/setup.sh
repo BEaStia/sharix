@@ -2,11 +2,11 @@
 set -e
 
 # =============================================
-# Collabix Initial Server Setup
+# Sharix Initial Server Setup
 # Запускать на чистом сервере Ubuntu 22.04+
 # =============================================
 
-echo "🔧 Начинаем настройку сервера для Collabix..."
+echo "🔧 Начинаем настройку сервера для Sharix..."
 
 # Обновляем систему
 echo "📦 Обновляем систему..."
@@ -58,9 +58,9 @@ systemctl start fail2ban
 
 # Создаем директорию для приложения
 echo "📁 Создаем директории..."
-mkdir -p /opt/collabix
-mkdir -p /opt/collabix/deploy/certbot/conf
-mkdir -p /opt/collabix/deploy/certbot/www
+mkdir -p /opt/sharix
+mkdir -p /opt/sharix/deploy/certbot/conf
+mkdir -p /opt/sharix/deploy/certbot/www
 
 # Настраиваем swap (если мало RAM)
 echo "💾 Проверяем swap..."
@@ -77,7 +77,7 @@ echo "✅ Базовая настройка сервера завершена!"
 echo ""
 echo "📋 Следующие шаги:"
 echo "   1. Настройте DNS запись для clb.igor-pavlov.ru -> IP сервера"
-echo "   2. Скопируйте код в /opt/collabix"
+echo "   2. Скопируйте код в /opt/sharix"
 echo "   3. Настройте .env.production"
 echo "   4. Получите SSL сертификат (см. scripts/ssl-init.sh)"
 echo "   5. Запустите деплой (./scripts/deploy.sh)"

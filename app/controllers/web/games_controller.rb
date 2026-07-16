@@ -9,6 +9,8 @@ module Web
     def index
       render inertia: {
         current_partner: current_web_partner_payload,
+        mini_app: params[:mini_app].present?,
+        initial_join_code: params[:join_code].to_s.strip.upcase.presence,
         room_options: room_options,
         joinable_sessions: joinable_sessions.map { |session| session_card_payload(session) },
         recent_sessions: recent_sessions.map { |session| session_card_payload(session) }
@@ -29,9 +31,24 @@ module Web
 
       card = Card.find_by(id: participant.drawn_card_ids.last)
       assistant = LlmIdeationService.call(current_web_partner, quest_type: :game_room, card: card)
+      llm_assisted = assistant.present?
+      fallback_reason = llm_assisted ? nil : assistant_fallback_reason(card)
+
+      Rails.logger.info(
+        {
+          event: 'game.assistant_hint',
+          game_session_id: @game_session.id,
+          partner_id: current_web_partner.id,
+          llm_assisted: llm_assisted,
+          fallback_reason: fallback_reason,
+          card_id: card&.id
+        }.to_json
+      )
 
       render json: {
-        llm_assisted: assistant.present?,
+        llm_assisted: llm_assisted,
+        source: llm_assisted ? 'llm' : 'fallback',
+        fallback_reason: fallback_reason,
         hint: assistant[:collaboration_hint].presence || deterministic_room_hint(card),
         moderator_hints: assistant[:moderator_hints] || []
       }
@@ -264,6 +281,7 @@ module Web
       {
         room: GameRoomSnapshot.call(session),
         current_partner: current_web_partner_payload,
+        mini_app: params[:mini_app].present?,
         can_join: session.status_waiting? && current_web_partner.present? && !session.partners.exists?(id: current_web_partner.id),
         can_start: session.moderator_id == current_web_partner&.id && session.game_participants.count >= 2,
         actions: {
@@ -319,6 +337,16 @@ module Web
       target = card&.name || 'бизнес из карточки'
 
       "Соедините #{own_niche} и #{target}: выберите общую аудиторию, короткий пилот и измеримую метрику."
+    end
+
+    def assistant_fallback_reason(card)
+      return 'llm_consent_missing' if current_web_partner.llm_consent_at.blank?
+
+      provider = Llm::OpenAiCompatibleProvider.new
+      return 'llm_provider_disabled' unless provider.enabled?
+      return 'card_missing' unless card
+
+      'llm_unavailable'
     end
   end
 end

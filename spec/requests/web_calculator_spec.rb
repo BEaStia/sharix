@@ -31,5 +31,30 @@ RSpec.describe 'Web::Calculator' do
       expect(inertia.props['compatibility']).to include('score', 'percentage', 'recommendation')
       expect(inertia.props['roi']).to include('roi', 'projected_revenue', 'total_cost', 'net_profit')
     end
+
+    it 'rounds compatibility detail values for display' do
+      allow(CompatibilityCalculatorService).to receive(:call).and_return(
+        score: 0.812345,
+        percentage: 81.2345,
+        details: {
+          niche_match: 1.0,
+          geo_match: 0.333333333333,
+          kpi_match: 0.9500000000000001,
+          service_complementarity: BigDecimal('0.4648484848484848484848484848')
+        },
+        recommendation: { message: 'Тестовая рекомендация' },
+        weights_used: {}
+      )
+
+      get '/calculator', params: { initiator_id: initiator.id, target_id: target.id }
+
+      expect(inertia.props['compatibility']['score']).to eq(0.8123)
+      expect(inertia.props['compatibility']['percentage']).to eq(81.23)
+      expect(inertia.props['compatibility']['details']).to include(
+        'geo_match' => 0.33,
+        'kpi_match' => 0.95,
+        'service_complementarity' => 0.46
+      )
+    end
   end
 end

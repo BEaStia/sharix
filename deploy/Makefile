@@ -1,4 +1,4 @@
-# Collabix Deploy Makefile
+# Sharix Deploy Makefile
 # Используйте: make <команда>
 
 .PHONY: help setup deploy ssl logs backup restore console migrate seed status restart stop clean
@@ -35,7 +35,7 @@ restore: ## Восстановить из бэкапа (make restore f=backup.sq
 	@if [ -z "$(f)" ]; then \
 		echo "Укажите файл: make restore f=backup.sql.gz"; \
 	else \
-		gunzip -c $(f) | docker compose exec -T db psql -U collabix collabix_production; \
+		gunzip -c $(f) | docker compose exec -T db psql -U sharix sharix_production; \
 	fi
 
 console: ## Rails консоль
@@ -74,7 +74,7 @@ shell: ## Зайти в контейнер приложения
 	docker compose exec app bash
 
 db-shell: ## Зайти в PostgreSQL
-	docker compose exec db psql -U collabix collabix_production
+	docker compose exec db psql -U sharix sharix_production
 
 nginx-reload: ## Перезагрузить конфиг nginx
 	docker compose exec nginx nginx -s reload

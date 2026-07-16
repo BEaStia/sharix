@@ -32,6 +32,6 @@ decorators:
   info-description-override:
     info:
       description: |
-        # Collabix API
+        # Sharix API
         
         API платформы для поиска бизнес-партнёрств через игровые механики.

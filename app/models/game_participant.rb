@@ -34,7 +34,7 @@ class GameParticipant < ApplicationRecord
       update!(position: new_position, current_level: new_level)
 
       # Бонус за переход на новый уровень (от модератора)
-      if self.class.levels[new_level] > self.class.levels[old_level]
+      if self.class.current_levels[new_level] > self.class.current_levels[old_level]
         add_chips!(1)
         partner.add_chips!(1)
       end

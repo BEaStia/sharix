@@ -70,14 +70,14 @@
 
 - name: Install systemd service
   ansible.builtin.copy:
-    src: "{{ deploy_dir }}/systemd/collabix.service"
-    dest: /etc/systemd/system/collabix.service
+    src: "{{ deploy_dir }}/systemd/sharix.service"
+    dest: /etc/systemd/system/sharix.service
     remote_src: yes
     mode: "0644"
 
 - name: Enable systemd service
   ansible.builtin.systemd:
-    name: collabix
+    name: sharix
     enabled: yes
     daemon_reload: yes
 

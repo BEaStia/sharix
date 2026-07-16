@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook backup.yml
 #
-- name: Collabix — Backup Setup
-  hosts: collabix
+- name: Sharix — Backup Setup
+  hosts: sharix
   become: yes
 
   roles:

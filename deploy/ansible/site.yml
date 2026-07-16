@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook site.yml
 #
-- name: Collabix — Full Server Setup
-  hosts: collabix
+- name: Sharix — Full Server Setup
+  hosts: sharix
   become: yes
 
   roles:
@@ -29,7 +29,7 @@
     - name: Print deployment summary
       ansible.builtin.debug:
         msg: |
-          ✅ Collabix deployed successfully!
+          ✅ Sharix deployed successfully!
 
           🔗 URLs:
             API:     https://{{ domain }}/api/v1/

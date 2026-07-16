@@ -2,13 +2,13 @@
 set -e
 
 # =============================================
-# Collabix Deploy Script
+# Sharix Deploy Script
 # =============================================
 
-DEPLOY_DIR="/opt/collabix"
-REPO_URL="https://github.com/your-username/collabix.git"  # Замените на ваш репозиторий
+DEPLOY_DIR="/opt/sharix"
+REPO_URL="https://github.com/your-username/sharix.git"  # Замените на ваш репозиторий
 
-echo "🚀 Начинаем деплой Collabix..."
+echo "🚀 Начинаем деплой Sharix..."
 
 # Переходим в директорию деплоя
 cd $DEPLOY_DIR

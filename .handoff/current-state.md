@@ -1,8 +1,8 @@
 # Current state
 
-- Updated: 2026-07-08
-- Goal: сделать существующий Collabix воспроизводимо развиваемым между агентными сессиями.
-- Active task: none; WIP = 0.
+- Updated: 2026-07-16
+- Goal: сделать существующий Sharix воспроизводимо развиваемым между агентными сессиями.
+- Active task: TASK-0024 — Telegram Mini App shell for web game; WIP = 1.
 
 ## Completed
 
@@ -20,7 +20,13 @@
 
 ## In progress
 
-- Активной задачи нет.
+- TASK-0024 в `in-progress`: Telegram Mini App выбран вместо отдельной Telegram Game API реализации, чтобы не дублировать game engine.
+- Реализован первый инкремент TASK-0024:
+  - `/telegram-mini-app` показывает Inertia/React shell для запуска внутри Telegram;
+  - `/telegram-mini-app/session` проверяет Telegram Mini App `initData` и создаёт/находит `Partner` по `telegram_id`;
+  - `/game` получает флаги `mini_app` и `initial_join_code`;
+  - Telegram `/game` отправляет `web_app`-кнопки, открывающие Mini App с optional `join_code`;
+  - URL Mini App вынесен в `TelegramMiniAppUrl`.
 - В рамках закрытой TASK-0005 реализовано game-rules conformance:
   - добавлены invariant specs для 12 спецклеток, 5/2/7-минутных лимитов и seed-карточек;
   - убран лишний winner-бонус при переходе раунда, чтобы фишки начислялись ровно за голоса;
@@ -31,6 +37,7 @@
   - `OutboxEventProcessorJob` доставляет `game_room.broadcast` в ActionCable и помечает `delivered`/`failed`.
   - `GameRoomBroadcaster` теперь создаёт outbox event и enqueue job вместо прямого broadcast.
 - ADR-0003 принят: outbox расширяется инкрементально; Telegram/task workflow вынесены в TASK-0023.
+- Вне закрытия TASK-0024 выполнен механический ребрендинг для публикации: прежнее имя проекта во всех регистрах заменено на `Sharix/sharix/SHARIX`, включая app UI, env names, deploy paths, docker/systemd/nginx/ansible имена, docs, задачи, статьи, reviews и локальные ignored artifacts вне `.git`.
 
 ## Verification
 
@@ -62,8 +69,8 @@
   - `rtk bundle exec brakeman` — only weak EOLRails warning for Rails 7.2.3, accepted via TASK-0013.
   - `rtk bundle exec vite build` — passed.
   - `rtk ruby scripts/check_docs.rb --all` — passed.
-  - `rtk docker build -t collabix:task-0017 .` — passed.
-  - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — passed.
+  - `rtk docker build -t sharix:task-0017 .` — passed.
+  - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — passed.
 - Review TASK-0017: `.reviews/TASK-0017/review-001.md` — passed; открытых P0/P1/P2 нет.
 - В ходе TASK-0005:
   - Red-check: targeted specs поймали отсутствие `fully_signed`, двойной winner-бонус и 10 special cards вместо 12.
@@ -75,9 +82,21 @@
   - `rtk bundle exec brakeman` — only known weak EOLRails warning for Rails 7.2.3, tracked by TASK-0013.
   - `rtk bundle exec vite build` — passed/skipped as up-to-date; production Vite build passed during Docker build.
   - `rtk ruby scripts/check_docs.rb --all` — passed.
-  - `rtk docker build -t collabix:task-0005 .` — passed.
-  - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
+  - `rtk docker build -t sharix:task-0005 .` — passed.
+  - `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
 - Review TASK-0005: `.reviews/TASK-0005/review-001.md` — final review on `f976794` found no open P0/P1/P2/P3.
+- После первого инкремента TASK-0024:
+  - `RAILS_ENV=test bundle exec rspec spec/services/telegram_mini_app_authenticator_spec.rb spec/requests/web_telegram_mini_apps_spec.rb spec/services/telegram_bot_service_spec.rb spec/requests/web_games_spec.rb` — 27 examples, 0 failures.
+  - `RAILS_ENV=test bundle exec rubocop --cache false app/services/telegram_mini_app_authenticator.rb app/services/telegram_mini_app_url.rb app/controllers/web/telegram_mini_apps_controller.rb app/controllers/web/games_controller.rb app/services/telegram_bot_service.rb spec/services/telegram_mini_app_authenticator_spec.rb spec/requests/web_telegram_mini_apps_spec.rb spec/services/telegram_bot_service_spec.rb` — no offenses.
+  - `bundle exec vite build` — passed.
+- После ребрендинга Sharix:
+  - Strict old-brand text search outside `.git`, `node_modules`, `vendor` and `tmp` — no matches.
+  - Strict old-brand filename search — no matches.
+  - `rtk ruby scripts/check_docs.rb --all` — passed.
+  - `rtk bundle exec rspec spec/scripts/check_docs_spec.rb` — 7 examples, 0 failures.
+  - `RAILS_ENV=test rtk bundle exec rspec spec/services/llm/open_ai_compatible_provider_spec.rb spec/services/llm_ideation_service_spec.rb spec/services/telegram_mini_app_authenticator_spec.rb spec/requests/web_games_spec.rb spec/requests/web_telegram_mini_apps_spec.rb` — 27 examples, 0 failures; первый sandbox-прогон был заблокирован TCP к `127.0.0.1:5433`, повтор вне sandbox прошёл.
+  - `rtk bundle exec rubocop --cache false app/services/llm/open_ai_compatible_provider.rb app/services/llm_ideation_service.rb app/controllers/inertia_controller.rb config/application.rb config/initializers/active_admin.rb spec/services/llm/open_ai_compatible_provider_spec.rb spec/services/llm_ideation_service_spec.rb spec/services/telegram_mini_app_authenticator_spec.rb spec/requests/web_games_spec.rb` — no offenses.
+  - `rtk bundle exec vite build` — passed.
 
 ## Constraints and blockers
 
@@ -85,7 +104,8 @@
 - In-app browser QA заблокирован ошибкой sandbox configuration; внешний Playwright fallback выполнен с явного разрешения пользователя.
 - Обнаружено и исправлено: `.env` DATABASE_URL ранее переопределял test database; теперь `TEST_DATABASE_URL` явно изолирует `collab_test` и защищён regression spec.
 - Outbox пока покрывает только `game_room.broadcast`; Telegram, LLM request metadata и second-brain/task workflow расширение вынесены в TASK-0023.
+- TASK-0024 требует реального Telegram smoke после настройки BotFather/Web App URL; локальный браузер не содержит `window.Telegram.WebApp`, для него добавлен fallback screen.
 
 ## Exact next action
 
-Выбрать следующую WIP-задачу. Ближайшие кандидаты: TASK-0003 (partner discovery), TASK-0006 (contract templates), TASK-0023 (outbox expansion) или TASK-0013 (Rails support line).
+Продолжить TASK-0024: настроить/проверить Mini App URL в BotFather, пройти реальный Telegram smoke, затем выполнить docs audit, review текущего SHA и закрытие задачи.

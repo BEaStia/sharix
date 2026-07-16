@@ -1,6 +1,6 @@
-# Деплой Collabix
+# Деплой Sharix
 
-Руководство по развертыванию платформы Collabix на VPS сервере.
+Руководство по развертыванию платформы Sharix на VPS сервере.
 
 ## Требования
 
@@ -27,7 +27,7 @@ ssh root@<IP_СЕРВЕРА>
 
 ```bash
 # Скачиваем и запускаем скрипт настройки
-curl -sSL https://raw.githubusercontent.com/your-repo/collabix/main/deploy/scripts/setup.sh | bash
+curl -sSL https://raw.githubusercontent.com/your-repo/sharix/main/deploy/scripts/setup.sh | bash
 ```
 
 Или вручную:
@@ -46,7 +46,7 @@ apt install -y docker-compose-plugin
 ufw allow ssh && ufw allow http && ufw allow https && ufw enable
 
 # Создаем директорию
-mkdir -p /opt/collabix
+mkdir -p /opt/sharix
 ```
 
 ### 4. Копируем проект на сервер
@@ -54,21 +54,21 @@ mkdir -p /opt/collabix
 **Вариант A: Через Git**
 
 ```bash
-cd /opt/collabix
-git clone https://github.com/your-repo/collabix.git .
+cd /opt/sharix
+git clone https://github.com/your-repo/sharix.git .
 ```
 
 **Вариант B: Через rsync (с локальной машины)**
 
 ```bash
 rsync -avz --exclude='node_modules' --exclude='.git' --exclude='tmp' \
-  /path/to/collabix/ root@<IP_СЕРВЕРА>:/opt/collabix/
+  /path/to/sharix/ root@<IP_СЕРВЕРА>:/opt/sharix/
 ```
 
 ### 5. Настраиваем переменные окружения
 
 ```bash
-cd /opt/collabix/deploy
+cd /opt/sharix/deploy
 
 # Копируем пример
 cp .env.production.example .env.production
@@ -97,7 +97,7 @@ ADMIN_PASSWORD=secure_admin_password
 ### 6. Получаем SSL сертификат
 
 ```bash
-cd /opt/collabix/deploy
+cd /opt/sharix/deploy
 chmod +x scripts/*.sh
 
 # Запускаем получение сертификата
@@ -129,8 +129,8 @@ deploy/
 ├── nginx/
 │   ├── nginx.conf          # Главный конфиг Nginx
 │   └── sites/
-│       ├── collabix.conf   # Конфиг сайта с SSL
-│       └── collabix-initial.conf  # Без SSL (для certbot)
+│       ├── sharix.conf   # Конфиг сайта с SSL
+│       └── sharix-initial.conf  # Без SSL (для certbot)
 ├── certbot/
 │   ├── conf/               # SSL сертификаты
 │   └── www/                # ACME challenge
@@ -148,7 +148,7 @@ deploy/
 ### Статус и логи
 
 ```bash
-cd /opt/collabix/deploy
+cd /opt/sharix/deploy
 
 # Статус всех сервисов
 docker compose ps
@@ -178,7 +178,7 @@ docker compose restart nginx
 ### Обновление
 
 ```bash
-cd /opt/collabix
+cd /opt/sharix
 
 # Получаем новый код
 git pull origin main
@@ -195,8 +195,8 @@ cd deploy
 ./scripts/backup.sh
 
 # Восстановить из бэкапа
-gunzip -c /opt/collabix/backups/db_backup_xxx.sql.gz | \
-  docker compose exec -T db psql -U collabix collabix_production
+gunzip -c /opt/sharix/backups/db_backup_xxx.sql.gz | \
+  docker compose exec -T db psql -U sharix sharix_production
 ```
 
 ### Rails консоль
@@ -244,16 +244,16 @@ curl "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
 
 ```bash
 # Копируем systemd сервис
-cp /opt/collabix/deploy/systemd/collabix.service /etc/systemd/system/
+cp /opt/sharix/deploy/systemd/sharix.service /etc/systemd/system/
 
 # Включаем автозапуск
 systemctl daemon-reload
-systemctl enable collabix
+systemctl enable sharix
 
 # Управление
-systemctl start collabix
-systemctl stop collabix
-systemctl status collabix
+systemctl start sharix
+systemctl stop sharix
+systemctl status sharix
 ```
 
 ## Автоматические бэкапы (cron)
@@ -263,7 +263,7 @@ systemctl status collabix
 crontab -e
 
 # Ежедневный бэкап в 3:00
-0 3 * * * /opt/collabix/deploy/scripts/backup.sh >> /var/log/collabix-backup.log 2>&1
+0 3 * * * /opt/sharix/deploy/scripts/backup.sh >> /var/log/sharix-backup.log 2>&1
 ```
 
 ## Обновление SSL сертификата
@@ -307,7 +307,7 @@ docker compose run --rm certbot delete --cert-name clb.igor-pavlov.ru
 docker compose logs db
 
 # Проверяем права
-docker compose exec db psql -U collabix -c "SELECT 1"
+docker compose exec db psql -U sharix -c "SELECT 1"
 ```
 
 ### Нехватка памяти
@@ -369,14 +369,14 @@ deploy/ansible/
 cd deploy/ansible
 
 # 1. Укажите IP сервера
-export COLLABIX_SERVER_IP=1.2.3.4
+export SHARIX_SERVER_IP=1.2.3.4
 
 # 2. Укажите секреты
-export COLLABIX_POSTGRES_PASSWORD=secure_password
-export COLLABIX_SECRET_KEY_BASE=$(openssl rand -hex 64)
-export COLLABIX_ADMIN_PASSWORD=admin_password
-export COLLABIX_SIDEKIQ_PASSWORD=sidekiq_password
-export COLLABIX_TELEGRAM_TOKEN=your_bot_token
+export SHARIX_POSTGRES_PASSWORD=secure_password
+export SHARIX_SECRET_KEY_BASE=$(openssl rand -hex 64)
+export SHARIX_ADMIN_PASSWORD=admin_password
+export SHARIX_SIDEKIQ_PASSWORD=sidekiq_password
+export SHARIX_TELEGRAM_TOKEN=your_bot_token
 
 # 3. Полная установка с нуля
 ansible-playbook site.yml
@@ -410,13 +410,13 @@ ansible-playbook telegram.yml
 
 | Env var | Описание |
 |---------|----------|
-| `COLLABIX_SERVER_IP` | IP сервера |
-| `COLLABIX_POSTGRES_PASSWORD` | Пароль PostgreSQL |
-| `COLLABIX_SECRET_KEY_BASE` | Rails secret key |
-| `COLLABIX_MASTER_KEY` | Rails master key (опционально) |
-| `COLLABIX_TELEGRAM_TOKEN` | Telegram bot token |
-| `COLLABIX_ADMIN_PASSWORD` | Пароль админки |
-| `COLLABIX_SIDEKIQ_PASSWORD` | Пароль Sidekiq UI |
+| `SHARIX_SERVER_IP` | IP сервера |
+| `SHARIX_POSTGRES_PASSWORD` | Пароль PostgreSQL |
+| `SHARIX_SECRET_KEY_BASE` | Rails secret key |
+| `SHARIX_MASTER_KEY` | Rails master key (опционально) |
+| `SHARIX_TELEGRAM_TOKEN` | Telegram bot token |
+| `SHARIX_ADMIN_PASSWORD` | Пароль админки |
+| `SHARIX_SIDEKIQ_PASSWORD` | Пароль Sidekiq UI |
 
 Или отредактируйте `group_vars/all.yml` (для Ansible Vault — `ansible-vault encrypt group_vars/all.yml`).
 

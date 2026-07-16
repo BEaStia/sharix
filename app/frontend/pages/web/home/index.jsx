@@ -18,7 +18,7 @@ export default function Home({ stats = [], hero_partner = null, partner_cards = 
       <Head title={copy.title} />
 
       <header className={styles.header}>
-        <div className={styles.brand}>Collabix</div>
+        <div className={styles.brand}>Sharix</div>
         <nav className={styles.nav}>
           <a href="/">{common.home}</a>
           <a href="/partners">{common.partners}</a>

@@ -5,7 +5,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    container_name: collabix_app
+    container_name: sharix_app
     restart: unless-stopped
     env_file:
       - .env.production
@@ -19,37 +19,37 @@ services:
       - app_storage:/rails/storage
       - app_logs:/rails/log
     networks:
-      - collabix_network
+      - sharix_network
     expose:
       - "3000"
 
   db:
     image: postgres:16-alpine
-    container_name: collabix_db
+    container_name: sharix_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-collabix}
+      POSTGRES_USER: ${POSTGRES_USER:-sharix}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-collabix_production}
+      POSTGRES_DB: ${POSTGRES_DB:-sharix_production}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - collabix_network
+      - sharix_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U collabix"]
+      test: ["CMD-SHELL", "pg_isready -U sharix"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: collabix_redis
+    container_name: sharix_redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
     networks:
-      - collabix_network
+      - sharix_network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -60,7 +60,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    container_name: collabix_sidekiq
+    container_name: sharix_sidekiq
     restart: unless-stopped
     command: bundle exec sidekiq
     env_file:
@@ -74,11 +74,11 @@ services:
       - app_storage:/rails/storage
       - app_logs:/rails/log
     networks:
-      - collabix_network
+      - sharix_network
 
   nginx:
     image: nginx:alpine
-    container_name: collabix_nginx
+    container_name: sharix_nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -92,11 +92,11 @@ services:
     depends_on:
       - app
     networks:
-      - collabix_network
+      - sharix_network
 
   certbot:
     image: certbot/certbot
-    container_name: collabix_certbot
+    container_name: sharix_certbot
     volumes:
       - ./certbot/conf:/etc/letsencrypt
       - ./certbot/www:/var/www/certbot
@@ -109,5 +109,5 @@ volumes:
   app_logs:
 
 networks:
-  collabix_network:
+  sharix_network:
     driver: bridge

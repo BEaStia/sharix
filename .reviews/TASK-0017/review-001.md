@@ -11,7 +11,7 @@ created_at: 2026-07-08
 
 ## Scope
 
-HTML5/realtime слой игры Collabix: комнаты, join/create flow, live ActionCable канал, серверный snapshot состояния, таймер хода, голосование, финальная договорённость, moderator/reconnect элементы и durable outbox для game-room broadcasts.
+HTML5/realtime слой игры Sharix: комнаты, join/create flow, live ActionCable канал, серверный snapshot состояния, таймер хода, голосование, финальная договорённость, moderator/reconnect элементы и durable outbox для game-room broadcasts.
 
 Implementation commit: `06bf521`.
 
@@ -22,8 +22,8 @@ Implementation commit: `06bf521`.
 - `rtk bundle exec brakeman` — новых application warnings нет; weak EOLRails warning для Rails 7.2.3 принят через TASK-0013.
 - `rtk bundle exec vite build` — passed.
 - `rtk ruby scripts/check_docs.rb --all` — passed.
-- `rtk docker build -t collabix:task-0017 .` — passed.
-- `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — runtime smoke passed.
+- `rtk docker build -t sharix:task-0017 .` — passed.
+- `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0017 bin/rails runner "puts [GameRoomBroadcaster.name, OutboxEvent.name, OutboxEventProcessorJob.name, GameRoomChannel.name].join(' | ')"` — runtime smoke passed.
 - Browser smoke через внешний Playwright against `http://127.0.0.1:3200` — create 2-participant room, open live room, verify network status, participants, state, leaderboard translation and UI copy. Evidence screenshots: `/private/tmp/collab-task-0017-game-lobby.png`, `/private/tmp/collab-task-0017-game-room.png`.
 
 ## Findings

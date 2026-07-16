@@ -1,7 +1,7 @@
 {
-  "name": "collabix-api-docs",
+  "name": "sharix-api-docs",
   "version": "1.0.0",
-  "description": "Collabix API Documentation",
+  "description": "Sharix API Documentation",
   "scripts": {
     "docs:serve": "redocly preview-docs compiled/openapi.yaml --port 8080",
     "docs:build": "redocly build-docs compiled/openapi.yaml -o ../public/api-docs/index.html",

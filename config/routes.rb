@@ -17,6 +17,8 @@ Rails.application.routes.draw do
     post 'onboarding/draft', to: 'onboarding#save_draft'
     post 'onboarding/submit', to: 'onboarding#submit'
     delete 'onboarding', to: 'onboarding#clear'
+    get 'telegram-mini-app', to: 'telegram_mini_apps#show'
+    post 'telegram-mini-app/session', to: 'telegram_mini_apps#create', as: :telegram_mini_app_session
     resources :games, path: 'game', only: %i[index show create] do
       post :join, on: :collection
       get :state, on: :member

@@ -35,7 +35,7 @@ module Collab
 
     # ActiveJob adapter
     config.active_job.queue_adapter = :sidekiq
-    config.active_job.queue_name_prefix = "collabix_#{Rails.env}"
+    config.active_job.queue_name_prefix = "sharix_#{Rails.env}"
 
     # Generators
     config.generators do |g|

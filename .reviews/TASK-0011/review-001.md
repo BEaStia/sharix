@@ -20,7 +20,7 @@ Opt-in LLM ideation for quests and game rooms, OpenAI-compatible provider bounda
 - `bundle exec brakeman` — новых application warnings нет; weak EOLRails отслеживается TASK-0013.
 - `bundle exec vite build` — passed.
 - `ruby scripts/evaluate_llm_ideation.rb` — baseline 9.03, candidate 17.0, delta 7.97, passed.
-- Production image `collabix:task-0011-reviewed` — build passed; runtime smoke загрузил provider и usage model.
+- Production image `sharix:task-0011-reviewed` — build passed; runtime smoke загрузил provider и usage model.
 - `ruby scripts/check_docs.rb --all` и `git diff --check` — passed.
 
 ## Findings

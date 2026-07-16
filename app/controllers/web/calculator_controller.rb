@@ -65,9 +65,9 @@ module Web
 
     def compatibility_payload(result)
       {
-        score: result[:score],
-        percentage: result[:percentage],
-        details: result[:details],
+        score: rounded_decimal(result[:score], precision: 4),
+        percentage: rounded_decimal(result[:percentage]),
+        details: rounded_details(result[:details]),
         recommendation: result[:recommendation],
         weights_used: result[:weights_used]
       }
@@ -128,6 +128,16 @@ module Web
       return '—' if value.blank?
 
       ActionController::Base.helpers.number_to_currency(value, unit: '₽', precision: 0, delimiter: ' ', format: '%n %u')
+    end
+
+    def rounded_details(details)
+      details.to_h.transform_values { |value| rounded_decimal(value) }
+    end
+
+    def rounded_decimal(value, precision: 2)
+      return value unless value.respond_to?(:round)
+
+      value.round(precision).to_f
     end
   end
 end

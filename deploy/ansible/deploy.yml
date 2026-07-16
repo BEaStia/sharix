@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook deploy.yml
 #
-- name: Collabix — Deploy Update
-  hosts: collabix
+- name: Sharix — Deploy Update
+  hosts: sharix
   become: yes
 
   roles:

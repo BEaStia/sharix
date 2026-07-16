@@ -48,8 +48,8 @@ article: ../../.articles/0005-game-rules-conformance.md
 - Brakeman: only known weak EOLRails warning for Rails 7.2.3, tracked by TASK-0013.
 - Vite build: `rtk bundle exec vite build` — passed/skipped as up-to-date; production Vite build also passed during Docker build.
 - Docs audit: `rtk ruby scripts/check_docs.rb --all` — passed.
-- Docker: `rtk docker build -t collabix:task-0005 .` — passed.
-- Container smoke: `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
+- Docker: `rtk docker build -t sharix:task-0005 .` — passed.
+- Container smoke: `rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"` — `12 | 300 | true`.
 - Review remediation: scoped final agreement lookup to current room, added row lock/transaction for signing, prevented post-sign text mutation, converted invalid votes to `GameError`, exposed pending confirmations in web/API room state, restricted final proposals to room participants, and serialized voting completion via `GameSession#with_lock`.
 
 ## Review and risks

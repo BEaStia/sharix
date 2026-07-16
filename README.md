@@ -140,7 +140,7 @@ bundle exec rspec
 
 ```bash
 # Docker
-docker build -t collabix .
+docker build -t sharix .
 docker-compose up
 ```
 

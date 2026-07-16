@@ -63,8 +63,8 @@ ru:
       match_line: "%{index}. *%{company_name}*\n   📍 %{level} | ⭐ %{rating}\n   🎯 Совместимость: %{compatibility}%\n   💰 ROI: %{roi}%\n\n"
       partner_button: "👤 %{name}"
     game:
-      empty: "🎮 Нет доступных игр.\n\nСоздайте новую игру на платформе!"
-      platform_button: "🌐 Открыть платформу"
+      empty: "🎮 Нет доступных комнат.\n\nОткройте Mini App и создайте игру прямо в Telegram."
+      platform_button: "🎮 Играть в Telegram"
       title: "🎮 *Доступные игры:*"
       line: "• *%{name}*\n  Код: `%{join_code}`\n  Участники: %{participants}/%{max_participants}\n\n"
       button: "🎮 %{join_code}"

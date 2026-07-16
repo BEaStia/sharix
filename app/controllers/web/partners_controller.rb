@@ -26,7 +26,7 @@ module Web
       render inertia: {
         partner: partner_detail_payload(partner),
         top_matches: matches[:matches].map { |match| match_payload(match) },
-        compatibility_hint: matches[:matches].first&.dig(:compatibility),
+        compatibility_hint: matches[:matches].first&.dig(:compatibility) && compatibility_payload(matches[:matches].first[:compatibility]),
         roi_preview: roi_preview && roi_payload(roi_preview),
         contact_policy: contact_policy_payload(partner)
       }
@@ -96,10 +96,22 @@ module Web
     def match_payload(match)
       {
         partner: partner_card_payload(match[:partner]),
-        total_score: match[:total_score],
-        compatibility: match[:compatibility],
+        total_score: rounded_decimal(match[:total_score], precision: 4),
+        compatibility: compatibility_payload(match[:compatibility]),
         roi: match[:roi],
         recommendation: match[:recommendation]
+      }
+    end
+
+    def compatibility_payload(result)
+      return nil unless result
+
+      {
+        score: rounded_decimal(result[:score], precision: 4),
+        percentage: rounded_decimal(result[:percentage]),
+        details: rounded_details(result[:details]),
+        recommendation: result[:recommendation],
+        weights_used: result[:weights_used]
       }
     end
 
@@ -221,6 +233,16 @@ module Web
       return '—' if value.blank?
 
       ActionController::Base.helpers.number_to_currency(value, unit: '₽', precision: 0, delimiter: ' ', format: '%n %u')
+    end
+
+    def rounded_details(details)
+      details.to_h.transform_values { |value| rounded_decimal(value) }
+    end
+
+    def rounded_decimal(value, precision: 2)
+      return value unless value.respond_to?(:round)
+
+      value.round(precision).to_f
     end
   end
 end

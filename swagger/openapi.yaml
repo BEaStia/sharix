@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Collabix API
+  title: Sharix API
   description: |
     API платформы для поиска и организации бизнес-партнёрств через игровые механики.
     
@@ -36,7 +36,7 @@ info:
     ```
   version: 1.0.0
   contact:
-    name: Collabix Support
+    name: Sharix Support
     email: api@igor-pavlov.ru
   license:
     name: MIT

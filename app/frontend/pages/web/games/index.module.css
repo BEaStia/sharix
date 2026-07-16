@@ -3,6 +3,11 @@
   padding: 24px;
 }
 
+.miniAppPage {
+  min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
 .header,
 .main {
   width: min(var(--container), calc(100vw - 48px));
@@ -244,6 +249,10 @@
     padding: 18px;
   }
 
+  .miniAppPage {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
   .header {
     flex-wrap: wrap;
   }
@@ -252,5 +261,105 @@
     order: 3;
     flex-wrap: wrap;
     gap: 12px 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .miniAppPage .header,
+  .miniAppPage .main {
+    width: 100%;
+  }
+
+  .miniAppPage .header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 10px 0 12px;
+    backdrop-filter: blur(16px);
+  }
+
+  .miniAppPage .brand {
+    font-size: 0.88rem;
+  }
+
+  .miniAppPage .nav {
+    display: none;
+  }
+
+  .miniAppPage .primaryLink {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.88rem;
+  }
+
+  .miniAppPage .main {
+    gap: 14px;
+  }
+
+  .miniAppPage .hero,
+  .miniAppPage .card {
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .miniAppPage .hero {
+    gap: 14px;
+  }
+
+  .miniAppPage .hero h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1;
+  }
+
+  .miniAppPage .heroText {
+    margin-top: 12px;
+    line-height: 1.45;
+  }
+
+  .miniAppPage .partnerCard {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .miniAppPage .partnerMeta {
+    display: grid;
+  }
+
+  .miniAppPage .grid {
+    gap: 12px;
+  }
+
+  .miniAppPage .sectionHeader {
+    display: block;
+  }
+
+  .miniAppPage .sectionHeader h2 {
+    font-size: 1.35rem;
+  }
+
+  .miniAppPage .form input,
+  .miniAppPage .form select,
+  .miniAppPage .primaryButton,
+  .miniAppPage .secondaryButton {
+    min-height: 52px;
+    border-radius: 16px;
+    font-size: 1rem;
+  }
+
+  .miniAppPage .primaryButton,
+  .miniAppPage .secondaryButton {
+    width: 100%;
+    font-weight: 800;
+  }
+
+  .miniAppPage .roomRow {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .miniAppPage .roomRow span {
+    width: fit-content;
   }
 }

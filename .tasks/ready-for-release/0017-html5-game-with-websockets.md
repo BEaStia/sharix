@@ -50,7 +50,7 @@ article: ../../.articles/0017-html5-game-websockets.md
 - WebSocket integration tests: `spec/channels/game_room_channel_spec.rb`.
 - State-resync request specs: `spec/requests/web_games_spec.rb`.
 - Timer assertions: `spec/services/game_engine_service_spec.rb`.
-- Container smoke: `rtk docker build -t collabix:task-0017 .` and runtime `rails runner` for `GameRoomBroadcaster`, `OutboxEvent`, `OutboxEventProcessorJob`, `GameRoomChannel` passed.
+- Container smoke: `rtk docker build -t sharix:task-0017 .` and runtime `rails runner` for `GameRoomBroadcaster`, `OutboxEvent`, `OutboxEventProcessorJob`, `GameRoomChannel` passed.
 
 ## Review and risks
 

@@ -15,15 +15,26 @@ function humanValue(values, value) {
 
 export default function GamesIndex({
   current_partner: currentPartner = null,
+  mini_app: miniApp = false,
+  initial_join_code: initialJoinCode = '',
   room_options: roomOptions = {},
   joinable_sessions: joinableSessions = [],
   recent_sessions: recentSessions = [],
 }) {
   const copy = ru.games.index
   const common = ru.common
+  const pageClassName = miniApp ? `${styles.page} ${styles.miniAppPage}` : styles.page
+  const gameIndexPath = miniApp && currentPartner?.id ? `/game?mini_app=1&partner_id=${currentPartner.id}` : '/game'
+  const roomPath = (sessionId) => {
+    const params = new URLSearchParams()
+    if (currentPartner?.id) params.set('partner_id', currentPartner.id)
+    if (miniApp) params.set('mini_app', '1')
+    const query = params.toString()
+    return `/game/${sessionId}${query ? `?${query}` : ''}`
+  }
   const createForm = useForm({
     game_session: {
-      name: 'Комната Collabix',
+      name: 'Комната Sharix',
       max_rounds: roomOptions.max_rounds?.[1] || 8,
       max_participants: roomOptions.max_participants?.[1] || 6
     },
@@ -32,27 +43,27 @@ export default function GamesIndex({
 
   const joinForm = useForm({
     join: {
-      join_code: ''
+      join_code: initialJoinCode || ''
     },
     partner_id: currentPartner?.id
   })
 
   return (
-    <div className={styles.page}>
+    <div className={pageClassName}>
       <Head title={copy.title} />
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
-          Collabix
+          Sharix
         </Link>
-        <nav className={styles.nav}>
+        <nav className={styles.nav} aria-label="Основная навигация">
           <Link href="/">{common.home}</Link>
           <Link href="/partners">{common.partners}</Link>
           <Link href="/game">{common.game}</Link>
           <Link href="/calculator">{common.calculator}</Link>
           <Link href="#telegram">{common.telegram}</Link>
         </nav>
-        <Link className={styles.primaryLink} href="/game">
+        <Link className={styles.primaryLink} href={gameIndexPath}>
           {copy.refresh}
         </Link>
       </header>
@@ -60,13 +71,13 @@ export default function GamesIndex({
       <main className={styles.main}>
         <section className={styles.hero}>
           <div>
-            <p className={styles.kicker}>{copy.hero_kicker}</p>
-            <h1>{copy.hero_title}</h1>
-            <p className={styles.heroText}>{copy.hero_text}</p>
+            <p className={styles.kicker}>{miniApp ? copy.mini_app.kicker : copy.hero_kicker}</p>
+            <h1>{miniApp ? copy.mini_app.title : copy.hero_title}</h1>
+            <p className={styles.heroText}>{miniApp ? copy.mini_app.text : copy.hero_text}</p>
           </div>
 
           <aside className={styles.partnerCard}>
-              <span>{copy.current_profile}</span>
+            <span>{copy.current_profile}</span>
             {currentPartner ? (
               <>
                 <strong>{currentPartner.company_name}</strong>
@@ -201,7 +212,7 @@ export default function GamesIndex({
 
             <div className={styles.list}>
               {joinableSessions.length > 0 ? joinableSessions.map((session) => (
-                <Link className={styles.roomRow} href={`/game/${session.id}`} key={session.id}>
+                <Link className={styles.roomRow} href={roomPath(session.id)} key={session.id}>
                   <div>
                     <strong>{session.name}</strong>
                     <p>
@@ -226,7 +237,7 @@ export default function GamesIndex({
 
             <div className={styles.list}>
               {recentSessions.length > 0 ? recentSessions.map((session) => (
-                <Link className={styles.roomRow} href={`/game/${session.id}`} key={session.id}>
+                <Link className={styles.roomRow} href={roomPath(session.id)} key={session.id}>
                   <div>
                     <strong>{session.name}</strong>
                     <p>

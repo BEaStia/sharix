@@ -10,7 +10,7 @@ RSpec.describe 'Web::Games' do
     {
       partner_id: moderator.id,
       game_session: {
-        name: 'Collabix live room',
+        name: 'Sharix live room',
         max_rounds: 8,
         max_participants: 6
       }
@@ -38,7 +38,7 @@ RSpec.describe 'Web::Games' do
       post '/game', params: create_params
 
       session = GameSession.order(:created_at).last
-      expect(session.name).to eq('Collabix live room')
+      expect(session.name).to eq('Sharix live room')
       expect(session.moderator_id).to eq(moderator.id)
       expect(session.game_participants.count).to eq(1)
 

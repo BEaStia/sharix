@@ -12,6 +12,13 @@ function buildParams(selection = {}) {
   return query ? `?${query}` : ''
 }
 
+function formatScore(value) {
+  if (value === null || value === undefined || value === '') return '—'
+  const number = Number(value)
+  if (!Number.isFinite(number)) return value
+  return number.toFixed(2).replace(/\.?0+$/, '')
+}
+
 export default function CalculatorIndex({
   partner_options: partnerOptions = [],
   selection = {},
@@ -30,7 +37,7 @@ export default function CalculatorIndex({
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
-          Collabix
+          Sharix
         </Link>
         <nav className={styles.nav}>
           <Link href="/">{common.home}</Link>
@@ -132,19 +139,19 @@ export default function CalculatorIndex({
                 <div className={styles.breakdown}>
                   <div>
                     <span>{copy.compatibility.fields[0]}</span>
-                    <strong>{compatibility.details?.niche_match}</strong>
+                    <strong>{formatScore(compatibility.details?.niche_match)}</strong>
                   </div>
                   <div>
                     <span>{copy.compatibility.fields[1]}</span>
-                    <strong>{compatibility.details?.geo_match}</strong>
+                    <strong>{formatScore(compatibility.details?.geo_match)}</strong>
                   </div>
                   <div>
                     <span>{copy.compatibility.fields[2]}</span>
-                    <strong>{compatibility.details?.kpi_match}</strong>
+                    <strong>{formatScore(compatibility.details?.kpi_match)}</strong>
                   </div>
                   <div>
                     <span>{copy.compatibility.fields[3]}</span>
-                    <strong>{compatibility.details?.service_complementarity}</strong>
+                    <strong>{formatScore(compatibility.details?.service_complementarity)}</strong>
                   </div>
                 </div>
               </>

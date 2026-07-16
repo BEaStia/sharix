@@ -47,7 +47,7 @@ RSpec.describe LlmIdeationService do
       result = described_class.call(partner, quest_type: :unconventional, quest: quest, card: card, provider: provider)
 
       expect(result[:collaboration_hint]).to eq('Сделайте тестовую совместную акцию на 7 дней.')
-      expect(provider).to have_received(:generate).with(hash_including(max_tokens: 500))
+      expect(provider).to have_received(:generate).with(hash_including(max_tokens: 1200))
     end
 
     it 'does not send direct identifiers or free-form company descriptions' do
@@ -65,6 +65,7 @@ RSpec.describe LlmIdeationService do
         prompt = payload.fetch(:user_prompt)
         expect(prompt).not_to include('WellFit Studio', 'Studio Pulse', 'private@example.test', 'private_handle', 'PRIVATE_DESCRIPTION_MARKER')
         expect(prompt).to include('Тип квеста', 'Ниша', 'Гео')
+        expect(prompt).to include('готовая идея коллаборации', 'название концепции', 'формат пилота', 'измеримая метрика')
       end
     end
 
@@ -77,10 +78,35 @@ RSpec.describe LlmIdeationService do
       expect(result).to eq({})
     end
 
+    it 'logs provider diagnostics without exposing prompts or secrets' do
+      partner.update!(llm_consent_at: Time.current)
+      error = Llm::OpenAiCompatibleProvider::ProviderError.new(
+        'LLM response has no content',
+        response_status: 200,
+        response_body: { type: 'json', error: 'model unavailable' }
+      )
+      allow(provider).to receive(:generate).and_raise(error)
+      allow(Rails.logger).to receive(:warn)
+
+      result = described_class.call(partner, quest_type: :unconventional, quest: quest, provider: provider)
+
+      expect(result).to eq({})
+      expect(Rails.logger).to have_received(:warn) do |payload|
+        data = JSON.parse(payload)
+        expect(data).to include(
+          'event' => 'llm.ideation.provider_error',
+          'error_class' => 'Llm::OpenAiCompatibleProvider::ProviderError',
+          'error_message' => 'LLM response has no content'
+        )
+        expect(data.dig('diagnostics', 'response_body', 'error')).to eq('model unavailable')
+        expect(payload).not_to include('system', 'user', 'test-key')
+      end
+    end
+
     it 'stops calling the provider after the daily request budget is exhausted' do
       partner.update!(llm_consent_at: Time.current)
       allow(ENV).to receive(:fetch).and_call_original
-      allow(ENV).to receive(:fetch).with('COLLABIX_LLM_DAILY_REQUEST_LIMIT', 20).and_return('1')
+      allow(ENV).to receive(:fetch).with('SHARIX_LLM_DAILY_REQUEST_LIMIT', 20).and_return('1')
       allow(provider).to receive(:generate).and_return(valid_output)
 
       first = described_class.call(partner, quest_type: :unconventional, quest: quest, provider: provider)

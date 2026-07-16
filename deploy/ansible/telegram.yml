@@ -4,8 +4,8 @@
 # Usage:
 #   ansible-playbook telegram.yml
 #
-- name: Collabix — Telegram Webhook Setup
-  hosts: collabix
+- name: Sharix — Telegram Webhook Setup
+  hosts: sharix
   become: yes
 
   tasks:
@@ -40,5 +40,5 @@
 
     - name: No token configured
       ansible.builtin.debug:
-        msg: "TELEGRAM_BOT_TOKEN not set. Set COLLABIX_TELEGRAM_TOKEN env var."
+        msg: "TELEGRAM_BOT_TOKEN not set. Set SHARIX_TELEGRAM_TOKEN env var."
       when: telegram_bot_token | length == 0

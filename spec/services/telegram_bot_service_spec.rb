@@ -118,7 +118,7 @@ RSpec.describe TelegramBotService do
         described_class.process(params)
 
         expect(api_double).to have_received(:send_message).with(
-          hash_including(text: include('Моя компания'), text: include('Добро пожаловать'))
+          hash_including(text: satisfy { |text| text.include?('Моя компания') && text.include?('Добро пожаловать') })
         )
       end
     end
@@ -130,7 +130,7 @@ RSpec.describe TelegramBotService do
         described_class.process(params)
 
         expect(api_double).to have_received(:send_message).with(
-          hash_including(text: include('не зарегистрированы'), text: include('/start'))
+          hash_including(text: satisfy { |text| text.include?('не зарегистрированы') && text.include?('/start') })
         )
       end
     end
@@ -149,6 +149,54 @@ RSpec.describe TelegramBotService do
       end
     end
 
+    context 'with /game' do
+      let!(:partner) { create(:partner, :complete, telegram_id: user_id.to_s) }
+
+      before do
+        allow(ENV).to receive(:fetch).with('PUBLIC_APP_URL', 'https://clb.igor-pavlov.ru').and_return('https://example.test')
+      end
+
+      it 'opens the Telegram Mini App when no waiting rooms exist' do
+        params = build_message(text: '/game')
+
+        described_class.process(params)
+
+        expect(api_double).to have_received(:send_message).with(
+          hash_including(
+            reply_markup: {
+              inline_keyboard: [[
+                {
+                  text: '🎮 Играть в Telegram',
+                  web_app: { url: 'https://example.test/telegram-mini-app' }
+                }
+              ]]
+            }
+          )
+        )
+      end
+
+      it 'opens a waiting room through the Telegram Mini App' do
+        game = create(:game_session, moderator: partner)
+
+        params = build_message(text: '/game')
+
+        described_class.process(params)
+
+        expect(api_double).to have_received(:send_message).with(
+          hash_including(
+            reply_markup: {
+              inline_keyboard: [[
+                {
+                  text: "🎮 #{game.join_code}",
+                  web_app: { url: "https://example.test/telegram-mini-app?join_code=#{game.join_code}" }
+                }
+              ]]
+            }
+          )
+        )
+      end
+    end
+
     context 'with unknown command' do
       it 'sends unknown command message' do
         params = build_message(text: '/foo')
@@ -156,7 +204,7 @@ RSpec.describe TelegramBotService do
         described_class.process(params)
 
         expect(api_double).to have_received(:send_message).with(
-          hash_including(text: include('Неизвестная команда'), text: include('/help'))
+          hash_including(text: satisfy { |text| text.include?('Неизвестная команда') && text.include?('/help') })
         )
       end
     end

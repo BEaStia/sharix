@@ -40,6 +40,10 @@ function humanValue(values, value) {
   return values?.[value] || value || '—'
 }
 
+function csrfToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.content || ''
+}
+
 export default function GamesShow({
   room = null,
   current_partner: currentPartner = null,
@@ -55,6 +59,8 @@ export default function GamesShow({
   const [socketStatus, setSocketStatus] = useState('connecting')
   const [moderatorTargetId, setModeratorTargetId] = useState('')
   const [votingCollaborationId, setVotingCollaborationId] = useState(null)
+  const [assistant, setAssistant] = useState(null)
+  const [assistantLoading, setAssistantLoading] = useState(false)
   const joinForm = useForm({
     join: {
       join_code: room?.join_code || ''
@@ -205,6 +211,47 @@ export default function GamesShow({
       onSuccess: () => agreementForm.reset('collaboration_id', 'agreement_text')
     })
   }
+
+  const requestAssistantHint = () => {
+    if (!actions.assistant_hint_path || !currentPartner?.id) return
+
+    setAssistantLoading(true)
+    fetch(actions.assistant_hint_path, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken()
+      },
+      body: JSON.stringify({ partner_id: currentPartner.id })
+    })
+      .then((response) => response.json().then((payload) => ({ ok: response.ok, payload })))
+      .then(({ ok, payload }) => {
+        if (!ok) {
+          setAssistant({
+            llm_assisted: false,
+            hint: payload.error || copy.assistant.error,
+            moderator_hints: []
+          })
+          return
+        }
+
+        setAssistant(payload)
+      })
+      .catch(() => {
+        setAssistant({
+          llm_assisted: false,
+          hint: copy.assistant.error,
+          moderator_hints: []
+        })
+      })
+      .finally(() => setAssistantLoading(false))
+  }
+
+  const assistantFallbackText = assistant?.fallback_reason
+    ? copy.assistant.fallback_reasons?.[assistant.fallback_reason] || copy.assistant.fallback_reasons?.llm_unavailable
+    : null
 
   const forceAdvance = () => {
     if (!actions.force_advance_path) return
@@ -363,6 +410,41 @@ export default function GamesShow({
             )}
 
             <div className={styles.actionStack}>
+              {actions.assistant_hint_path ? (
+                <>
+                  <button
+                    className={styles.aiButton}
+                    type="button"
+                    onClick={requestAssistantHint}
+                    disabled={assistantLoading || !currentPartner?.id}
+                  >
+                    {assistantLoading ? copy.assistant.loading : copy.assistant.button}
+                  </button>
+
+                  {assistant ? (
+                    <div className={styles.assistantBox}>
+                      <div className={styles.assistantTopRow}>
+                        <strong>{copy.assistant.title}</strong>
+                        <span data-assisted={assistant.llm_assisted ? 'true' : 'false'}>
+                          {assistant.llm_assisted ? copy.assistant.ai_badge : copy.assistant.fallback_badge}
+                        </span>
+                      </div>
+                      <p>{assistant.hint}</p>
+                      {!assistant.llm_assisted && assistantFallbackText ? (
+                        <p className={styles.assistantMeta}>{assistantFallbackText}</p>
+                      ) : null}
+                      {assistant.moderator_hints?.length > 0 ? (
+                        <ul>
+                          {assistant.moderator_hints.map((hint) => (
+                            <li key={hint}>{hint}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
               {canJoin ? (
                 <button
                   className={styles.secondaryButton}

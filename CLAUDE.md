@@ -6,7 +6,7 @@ The repository workflow is defined in `AGENTS.md`. Before changing code, read `.
 
 ## Project Overview
 
-Collabix — API-only Rails 7.2 приложение для поиска и организации бизнес-партнёрств через геймификацию. Язык интерфейса — русский, часовой пояс — Moscow.
+Sharix — API-only Rails 7.2 приложение для поиска и организации бизнес-партнёрств через геймификацию. Язык интерфейса — русский, часовой пояс — Moscow.
 
 ## Common Commands
 

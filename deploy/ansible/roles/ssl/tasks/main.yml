@@ -13,8 +13,8 @@
 
 - name: Copy initial nginx config (no SSL)
   ansible.builtin.copy:
-    src: "{{ deploy_dir }}/nginx/sites/collabix-initial.conf"
-    dest: "{{ deploy_dir }}/nginx/sites/collabix.conf"
+    src: "{{ deploy_dir }}/nginx/sites/sharix-initial.conf"
+    dest: "{{ deploy_dir }}/nginx/sites/sharix.conf"
     remote_src: yes
   when: not ssl_cert.stat.exists
 
@@ -60,8 +60,8 @@
 
 - name: Template full SSL nginx config
   ansible.builtin.template:
-    src: collabix-ssl.conf.j2
-    dest: "{{ deploy_dir }}/nginx/sites/collabix.conf"
+    src: sharix-ssl.conf.j2
+    dest: "{{ deploy_dir }}/nginx/sites/sharix.conf"
     mode: "0644"
 
 - name: Restart nginx with SSL config

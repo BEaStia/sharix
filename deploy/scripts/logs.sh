@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # =============================================
-# Collabix Logs Viewer
+# Sharix Logs Viewer
 # =============================================
 
-cd /opt/collabix/deploy
+cd /opt/sharix/deploy
 
 case "$1" in
     app)

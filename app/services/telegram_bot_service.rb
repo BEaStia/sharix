@@ -479,7 +479,7 @@ class TelegramBotService < ApplicationService
     games = GameSession.status_waiting.limit(5)
 
     if games.empty?
-      send_message(bot_t('game.empty'), reply_markup: { inline_keyboard: [[{ text: bot_t('game.platform_button'), url: 'https://clb.igor-pavlov.ru/game' }]] })
+      send_message(bot_t('game.empty'), reply_markup: { inline_keyboard: [[{ text: bot_t('game.platform_button'), web_app: { url: TelegramMiniAppUrl.call } }]] })
       return
     end
 
@@ -725,7 +725,7 @@ class TelegramBotService < ApplicationService
 
   def game_keyboard(games)
     buttons = games.map do |game|
-      [{ text: bot_t('buttons.open_game', join_code: game.join_code), callback_data: "join_game_#{game.id}" }]
+      [{ text: bot_t('buttons.open_game', join_code: game.join_code), web_app: { url: TelegramMiniAppUrl.call(join_code: game.join_code) } }]
     end
     { inline_keyboard: buttons }
   end

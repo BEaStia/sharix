@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 ActiveAdmin.setup do |config|
-  config.site_title = 'Collabix Admin'
+  config.site_title = 'Sharix Admin'
   config.authentication_method = :authenticate_admin_user!
   config.current_user_method = :current_admin_user
   config.logout_link_path = :destroy_admin_user_session_path
@@ -29,4 +29,4 @@ end
 Rails.application.config.middleware.use ActionDispatch::Flash
 Rails.application.config.middleware.use Rack::MethodOverride
 Rails.application.config.middleware.use ActionDispatch::Cookies
-Rails.application.config.middleware.use ActionDispatch::Session::CookieStore, key: '_collabix_session'
+Rails.application.config.middleware.use ActionDispatch::Session::CookieStore, key: '_sharix_session'

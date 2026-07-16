@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 class InertiaController < ApplicationController
-  inertia_share app_name: 'Collabix'
+  inertia_share app_name: 'Sharix'
 end

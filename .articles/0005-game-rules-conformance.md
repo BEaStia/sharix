@@ -20,8 +20,8 @@ rtk bundle exec rubocop --cache false
 rtk bundle exec brakeman
 rtk bundle exec vite build
 rtk ruby scripts/check_docs.rb --all
-rtk docker build -t collabix:task-0005 .
-rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 collabix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"
+rtk docker build -t sharix:task-0005 .
+rtk docker run --rm -e SECRET_KEY_BASE_DUMMY=1 sharix:task-0005 bin/rails runner "puts [GameEngineService::SPECIAL_CELLS.size, GameEngineService::TIME_LIMITS[:default], Card::SPECIAL_TYPES.include?('team_collab')].join(' | ')"
 ```
 
 Фактический результат: полный RSpec — 172 examples, 0 failures; RuboCop — 180 files, no offenses; docs audit — passed; Docker image build и DB-free runtime smoke — passed. Brakeman по-прежнему сообщает только weak EOLRails warning для Rails 7.2.3; это старый maintenance-риск и он изолирован в TASK-0013.
