@@ -50,7 +50,7 @@ group :development, :test do
   gem "pry-rails", "~> 0.3"
 
   # Rubocop
-  gem "rubocop", "~> 1.59", require: false
+  gem "rubocop", "~> 1.88", require: false
   gem "rubocop-rails", "~> 2.23", require: false
   gem "rubocop-rspec", "~> 2.25", require: false
 
