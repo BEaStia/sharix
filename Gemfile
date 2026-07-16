@@ -46,7 +46,7 @@ group :development, :test do
   gem "rspec-rails", "~> 6.1"
   gem "rswag-specs", "~> 2.11"
   gem "factory_bot_rails", "~> 6.4"
-  gem "faker", "~> 3.2"
+  gem "faker", "~> 3.8"
   gem "pry-rails", "~> 0.3"
 
   # Rubocop
