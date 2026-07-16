@@ -30,7 +30,7 @@ gem "sidekiq", "~> 7.2"
 
 # Utilities
 gem "bootsnap", require: false
-gem "aasm", "~> 5.5"        # State machine
+gem "aasm", "~> 6.0"        # State machine
 gem "kaminari", "~> 1.2"    # Pagination
 gem "ransack", "~> 4.1"     # Search
 
